@@ -31,7 +31,7 @@ Abrir o `index.html` direto do disco também funciona. É preciso internet, porq
 ## Regras atuais do protótipo
 
 - Herói: 100 de vida, 50 de mana, 2 cargas de dash.
-- Espada tira 10 por golpe, em combo de três. A onda tira 20, gasta 25 de mana e deixa o inimigo Molhado.
+- Espada tira 10 por golpe. Apertar J três vezes faz o combo: corte da direita para a esquerda, corte de volta e uma estocada com alcance maior e leque estreito. O combo zera se passar 0,7 s sem atacar. A onda tira 20, gasta 25 de mana e deixa o inimigo Molhado.
 - Cada inimigo derrotado devolve 25 de mana.
 - Cães de sombra em três níveis: fraco (30 de vida, 5 de dano), médio (50, 10) e forte (100, 25). Só o bote causa dano.
 - Vasos quebráveis: 55% vazios, 28% dracmas, 10% vida (+15), 7% bronze celestial.
