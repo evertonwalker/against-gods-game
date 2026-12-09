@@ -206,17 +206,18 @@ function makeScene(){
    {const wl=JD(k.J)||inp.atk,wh=JD(k.K)||inp.hvy;if(wh){this.buf=.3;this.bufH=true}else if(wl){this.buf=.25;this.bufH=false}else this.buf-=dt}
    if(this.buf>0&&this.cd<=0&&!dashing){this.buf=0;const hv=this.bufH;if(hv!==this.cH)this.combo=0;this.cH=hv;const st=this.combo;this.combo=(st+1)%3;this.comboT=st===2?0:hv?1.3:.7;
     if(Math.abs(ax)>.2)this.face=ax>0?1:-1;
-    if(st<2){const sg=st?-1:1,span=hv?2.3:1.9;this.cd=hv?.62:.27;this.sw={hv,st,ang,aw,a0:ang-sg*span,a1:ang+sg*span,t:0,dur:hv?.44:.2,hold:hv?.18:.12,sg,hitAt:hv?.55:.45,dmg:hv?20:10,rg:hv?134:118,hw:hv?1.6:1.3,kb:hv?1.5:1,R:hv?106:92,tl:hv?2.1:1.7};p.x+=aw.x*6;p.y+=aw.y*6}
-    else if(hv){this.cd=1;this.sw={hv,st,spin:true,ang,aw,a0:ang-.6,a1:ang-.6+Math.PI*2,t:0,dur:.62,hold:.2,sg:1,hitAt:.45,dmg:40,rg:142,hw:4,kb:2.2,R:110,tl:3.2}}
+    const pl=Math.atan2(Math.sin(ang)*2,Math.cos(ang));if(st<2){const sg=st?-1:1,span=hv?2.2:1.75;this.cd=hv?.62:.27;this.sw={hv,st,ang,aw,a0:pl-sg*span,a1:pl+sg*span,t:0,dur:hv?.44:.2,hold:hv?.18:.12,sg,hitAt:hv?.55:.45,dmg:hv?20:10,rg:hv?134:118,hw:hv?1.6:1.3,kb:hv?1.5:1,R:hv?106:92,tl:hv?2.1:1.7};p.x+=aw.x*6;p.y+=aw.y*6}
+    else if(hv){this.cd=1;this.sw={hv,st,spin:true,ang,aw,a0:pl-.6,a1:pl-.6+Math.PI*2,t:0,dur:.62,hold:.2,sg:1,hitAt:.45,dmg:40,rg:142,hw:4,kb:2.2,R:110,tl:3.2}}
     else{this.cd=.55;this.sw={hv,st,thrust:true,ang,aw,t:0,dur:.26,hold:.14,sg:1,hitAt:.5,dmg:20,rg:170,hw:.45,kb:1.7}}}
    inp.atk=inp.hvy=false;
-   const sh={x:sp.x+this.face*8,y:sp.y+HIP-24+bob};let rot=this.face>0?1.2:Math.PI-1.2;
+   const sh={x:sp.x+this.face*8,y:sp.y+HIP-24+bob};let rot=this.face>0?1.2:Math.PI-1.2,as=1;
    this.fx.clear();
    if(this.sw){const w=this.sw;w.t+=dt;const f=Math.min(1,w.t/w.dur),al=f<1?1:Math.max(0,1-(w.t-w.dur)/w.hold);
-    if(!w.thrust){const e=w.hv?f*f*(3-2*f):1-Math.pow(1-f,2);rot=w.a0+(w.a1-w.a0)*e;
-     const tail=rot-w.sg*Math.min(w.tl,Math.abs(rot-w.a0)),n=w.spin?16:8,cc=w.sg<0,r1=w.R,fc=w.hv?0xffc46a:0xfff1c0,fa=w.hv?.75:.6;
-     for(let i=0;i<n;i++){const s0=tail+(rot-tail)*i/n,s1=tail+(rot-tail)*(i+1)/n;this.fx.fillStyle(fc,(i+1)/n*fa*al);this.fx.beginPath();this.fx.arc(sh.x,sh.y,r1,s0,s1,cc);this.fx.arc(sh.x,sh.y,38,s1,s0,!cc);this.fx.closePath();this.fx.fillPath()}
-     this.fx.lineStyle(w.hv?5:3,w.hv?0xfff1c0:0xa6f5f3,al);this.fx.beginPath();this.fx.arc(sh.x,sh.y,r1,tail,rot,cc);this.fx.strokePath();
+    if(!w.thrust){const e=w.hv?f*f*(3-2*f):1-Math.pow(1-f,2),th=w.a0+(w.a1-w.a0)*e,cy0=sh.y+10,P=(t,r)=>({x:sh.x+Math.cos(t)*r,y:cy0+Math.sin(t)*r*.5});
+     rot=Math.atan2(Math.sin(th)*.5,Math.cos(th));as=Math.max(.55,Math.hypot(Math.cos(th),Math.sin(th)*.5));sh.y=cy0;
+     const tail=th-w.sg*Math.min(w.tl,Math.abs(th-w.a0)),n=w.spin?20:10,r1=w.R*1.08,fc=w.hv?0xffc46a:0xfff1c0,fa=w.hv?.75:.6,edge=[];
+     for(let i=0;i<n;i++){const s0=tail+(th-tail)*i/n,s1=tail+(th-tail)*(i+1)/n;this.fx.fillStyle(fc,(i+1)/n*fa*al);this.fx.fillPoints([P(s0,r1),P(s1,r1),P(s1,40),P(s0,40)],true);if(!i)edge.push(P(s0,r1));edge.push(P(s1,r1))}
+     this.fx.lineStyle(w.hv?5:3,w.hv?0xfff1c0:0xa6f5f3,al);this.fx.strokePoints(edge,false);
      if(w.spin){const c=Math.cos(e*Math.PI*2);this.body.scaleX=this.face*(Math.abs(c)<.18?(c<0?-.18:.18):c);this.body.angle=0;this.body.y-=Math.sin(Math.PI*f)*7;this.cape.angle=48*Math.sin(Math.PI*f);this.legF.angle=18;this.legB.angle=-18}
      else this.body.angle=this.face*w.sg*(w.hv?-16+32*e:-10+20*e)}
     else{const cx=Math.cos(w.ang),cy=Math.sin(w.ang),g=Math.max(0,(f-.35)/.65),off=f<.35?-12*f/.35:-12+22*(1-Math.pow(1-g,3)),ln=f<.35?-9:16;
@@ -233,7 +234,7 @@ function makeScene(){
     if(w.t>w.dur+w.hold)this.sw=null}
    else if(dashing)rot=this.face>0?2.5:Math.PI-2.5;
    else if(moving)rot+=Math.sin(this.phase)*.18*this.face;
-   this.arm.setPosition(sh.x,sh.y).setRotation(rot).setFlipY(Math.cos(rot)<0).setDepth(dep+(Math.sin(rot)>-.25?1:-1));this.fx.setDepth(dep+2);
+   this.arm.setPosition(sh.x,sh.y).setScale(S*as,S).setRotation(rot).setFlipY(Math.cos(rot)<0).setDepth(dep+(Math.sin(rot)>-.25?1:-1));this.fx.setDepth(dep+2);
    this.mcd-=dt;
    const wantMag=JD(k.L)||inp.mag;this.noMana=Math.max(0,this.noMana-dt);
    if(wantMag&&this.mana<25)this.noMana=.45;
