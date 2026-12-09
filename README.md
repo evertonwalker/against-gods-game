@@ -25,13 +25,16 @@ Abrir o `index.html` direto do disco também funciona. É preciso internet, porq
 
 ## Controles
 
-- **Teclado:** WASD ou setas para andar, J ou clique para atacar, Espaço para o dash, K para a magia, R para recomeçar.
-- **Celular:** arrastar o dedo sobre a sala para andar, e os três botões abaixo dela.
+- **Teclado:** WASD ou setas para andar, J ou clique para o golpe fraco, K para o golpe forte, L para a magia, Espaço para o dash, R para recomeçar.
+- **Celular:** arrastar o dedo sobre a sala para andar, e os quatro botões abaixo dela.
 
 ## Regras atuais do protótipo
 
 - Herói: 100 de vida, 50 de mana, 2 cargas de dash.
-- Espada tira 10 por golpe. Apertar J três vezes faz o combo: corte da direita para a esquerda, corte de volta e uma estocada com alcance maior e leque estreito. O combo zera se passar 0,7 s sem atacar. A onda tira 20, gasta 25 de mana e deixa o inimigo Molhado.
+- **Golpe fraco (J):** combo de três, com corte, corte de volta e estocada. Tira 10, 10 e 20.
+- **Golpe forte (K):** combo de três, lento: dois cortes pesados e um giro de corpo inteiro que acerta em volta. Tira 20, 20 e 40. O herói anda devagar enquanto golpeia.
+- **Magia (L):** gasta 25 de mana e alaga um círculo ao redor do herói por 4 s. Inimigos dentro da poça ficam presos e perdem 3 de vida a cada 0,5 s.
+- O combo zera se passar um tempo sem atacar (0,7 s no fraco, 1,3 s no forte) ou ao trocar de tipo de golpe.
 - Cada inimigo derrotado devolve 25 de mana.
 - Cães de sombra em três níveis: fraco (30 de vida, 5 de dano), médio (50, 10) e forte (100, 25). Só o bote causa dano.
 - Vasos quebráveis: 55% vazios, 28% dracmas, 10% vida (+15), 7% bronze celestial.

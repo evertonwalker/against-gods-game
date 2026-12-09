@@ -16,14 +16,15 @@
  <div id="game"></div>
  <div class="pad" id="pad">
   <button type="button" class="pill" id="b-atk">Atacar</button>
+  <button type="button" class="pill" id="b-hvy">Forte</button>
   <button type="button" class="pill" id="b-dash">Dash</button>
   <button type="button" class="pill" id="b-mag">Magia</button>
  </div>
  <p class="intro" id="gstat">Carregando o Phaser…</p>
  <div class="chips">
-  <div><b>No teclado</b><br>WASD ou setas para andar, J ou clique para atacar, Espaço para o dash, K para a magia, R para recomeçar.</div>
-  <div><b>No celular</b><br>Arraste o dedo sobre a sala para andar e use os três botões abaixo dela.</div>
-  <div><b>Regras</b><br>Herói com 100 de vida e 50 de mana. Espada tira 10, onda tira 20 e gasta 25 de mana; cada inimigo derrotado devolve 25.</div>
+  <div><b>No teclado</b><br>WASD ou setas para andar, J ou clique para o golpe fraco, K para o golpe forte, L para a magia, Espaço para o dash, R para recomeçar.</div>
+  <div><b>No celular</b><br>Arraste o dedo sobre a sala para andar e use os quatro botões abaixo dela.</div>
+  <div><b>Regras</b><br>Herói com 100 de vida e 50 de mana. Golpe fraco tira 10, 10 e 20 no combo; golpe forte tira 20, 20 e 40, mas é lento. A magia gasta 25 de mana e cria uma poça que prende os inimigos e tira 6 por segundo; cada inimigo derrotado devolve 25 de mana.</div>
  </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
