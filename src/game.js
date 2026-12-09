@@ -116,7 +116,7 @@ function makeScene(){
     this.tweens.add({targets:gl,alpha:.36,duration:330,yoyo:true,repeat:-1})});
   }
   start(){
-   Object.assign(this,{hp:100,mana:50,noMana:0,dashes:2,inv:0,cd:0,mcd:0,dashT:0,over:false,face:1,phase:0,combo:0,comboT:0,buf:0,bufH:false,cH:false,sw:null,joy:null,pools:[],trailT:0});
+   Object.assign(this,{hp:100,mana:50,noMana:0,dashes:2,inv:0,cd:0,mcd:0,dashT:0,over:false,face:1,phase:0,combo:0,comboT:0,buf:0,bufH:false,cH:false,sw:null,joy:null,pools:[],trailT:0,lean:0});
    this.p={x:R/2,y:R/2+50};this.dirW=toW(1,0);this.dirS={x:1,y:0};
    this.vases=[[30,150],[R-30,320],[320,R-30],[560,28],[R-60,R-50],[300,300],[604,560],[120,440]].map(([x,y],i)=>{const q=iso(x,y);return {w:{x,y},q,alive:true,sh:this.add.ellipse(q.x+4,q.y+2,26,10,0x000000,.4).setDepth(99+q.y),s:this.add.image(q.x,q.y,"vase").setOrigin(.5,.95).setScale(i%2?.55:.7).setDepth(100+q.y)}});
    this.picks=[];this.drac=0;this.bronze=0;
@@ -202,20 +202,23 @@ function makeScene(){
    if(dashing){
     for(let i=0;i<3;i++){const s=this.add.image(sp.x+(Math.random()-.5)*26,sp.y-8-Math.random()*54,"streak").setRotation(Math.atan2(this.dirS.y,this.dirS.x)).setAlpha(.75).setDepth(dep-2).setScale(.6+Math.random()*.9,1);this.tweens.add({targets:s,x:s.x-this.dirS.x*70,y:s.y-this.dirS.y*36,alpha:0,duration:240,onComplete:()=>s.destroy()})}
     const gh=this.add.image(sp.x,sp.y+HIP,"h_torso").setOrigin(.5,.675).setScale(S*this.face,S).setTint(0x7fe8f0).setAlpha(.4).setDepth(dep-3).setAngle(this.face*18);this.tweens.add({targets:gh,alpha:0,duration:230,onComplete:()=>gh.destroy()})}
-   let fF,fB,hipD=0,bH;
-   if(dashing){fF=[17,8];fB=[-18,3];hipD=6;bH=[-15,12];this.cape.angle=62;this.body.angle=this.face*18}
-   else if(moving){this.phase+=dt*10.5*Math.max(.5,ml);const bk=this.dirS.x*this.face<-.1?-1:1,st=11*(.45+.55*Math.abs(this.dirS.x))*bk,foot=ph=>{const c=((ph/6.2832)%1+1)%1;return c<.55?[st*(1-2*c/.55),0]:[st*(-1+2*(c-.55)/.45),Math.sin(Math.PI*(c-.55)/.45)*7]};
-    fF=foot(this.phase);fB=foot(this.phase+Math.PI);hipD=1.6+Math.cos(this.phase*2)*1.2;bH=[2+fF[0]*.8,24-Math.abs(fF[0])*.25];this.cape.angle=10+Math.sin(this.phase)*6;this.body.angle=this.face*5}
-   else{fF=[5,0];fB=[-5,0];hipD=.7+Math.sin(now/500)*.6;bH=[2,26];this.cape.angle=3+Math.sin(now/600)*3;this.body.angle=0}
+   let fF,fB,hipD=0,bH,capeA=0;const bk=moving&&this.dirS.x*this.face<-.1?-1:1;
+   if(dashing){fF=[17,8];fB=[-18,3];hipD=6;bH=[-15,12];capeA=62;this.body.angle=this.face*14}
+   else if(moving){this.phase+=dt*11*Math.max(.5,ml);const st=15*(.5+.5*Math.abs(this.dirS.x))*bk,foot=ph=>{const c=((ph/6.2832)%1+1)%1;if(c<.5)return [st*(1-4*c),0];const u=(c-.5)*2,s=u*u*(3-2*u);return [st*(-1+2*s),Math.sin(Math.PI*u)*13+Math.sin(Math.PI*Math.min(1,u*2))*3]};
+    fF=foot(this.phase);fB=foot(this.phase+Math.PI);hipD=3+Math.cos(this.phase*2)*1.8;bH=[1+fF[0]*.9,23-Math.abs(fF[0])*.4];capeA=14+Math.sin(this.phase*2)*5;this.body.angle=0}
+   else{fF=[5,0];fB=[-5,0];hipD=.7+Math.sin(now/500)*.6;bH=[2,26];capeA=3+Math.sin(now/600)*3;this.body.angle=0}
    if(this.sw&&!dashing){const w=this.sw,f=Math.min(1,w.t/w.dur);
     if(w.thrust){const g=f<.35?0:Math.min(1,(f-.35)/.3);fF=[3+14*g,0];fB=[-7-6*g,0];hipD=3+3.5*g;bH=[-12,14]}
     else if(w.spin){fF=[4,Math.sin(Math.PI*f)*5];fB=[-5,0];hipD=2.5;bH=[-14,6]}
-    else{const e=f*f*(3-2*f);fF=[7+4*e,0];fB=[-8-2*e,0];hipD=w.hv?4.5:3;bH=[-10+w.sg*4*e,16]}}
-   this.body.scaleY=1;
+    else{const e=f*f*(3-2*f);fF=[6+7*e,0];fB=[-8-3*e,0];hipD=(w.hv?4.5:3)+1.5*Math.sin(Math.PI*f);bH=[-6-8*e,20-8*e]}}
+   {const lt=this.sw?3:dashing?6:moving?(bk<0?-5:12):0;this.lean+=(lt-this.lean)*Math.min(1,dt*10)}
+   const tl=(this.lean+(moving&&!dashing&&!this.sw?Math.sin(this.phase*2)*1.5:0))*Math.PI/180,tc=Math.cos(tl),ts=Math.sin(tl),RT=(x,y)=>[x*tc-y*ts,x*ts+y*tc];
+   this.body.scaleY=1;this.torso.setRotation(tl);
+   {const c=RT(-6,-27);this.cape.setPosition(c[0],HIP+c[1]).setAngle(capeA+tl*57.3)}
    {const GH=-HIP-hipD,leg=(th,sn,hx,t)=>{const r=ik(t[0],GH-t[1],L1,L2,-1);th.setPosition(hx,HIP).setRotation(r.a1-Math.PI/2);sn.setPosition(hx+r.jx,HIP+r.jy).setRotation(r.a2-Math.PI/2)};
     leg(this.thF,this.shF,4,fF);leg(this.thB,this.shB,-4,fB);
-    const r=ik(bH[0],bH[1],A1,A2,1);this.bU.setRotation(r.a1);this.bF.setPosition(-5+r.jx,HIP-25+r.jy).setRotation(r.a2)}
-   const bob=hipD;
+    const s=RT(-5,-25),r=ik(bH[0],bH[1],A1,A2,1);this.bU.setPosition(s[0],HIP+s[1]).setRotation(r.a1);this.bF.setPosition(s[0]+r.jx,HIP+s[1]+r.jy).setRotation(r.a2)}
+   const bob=hipD,shO=RT(8,-24);
    this.body.setPosition(sp.x,sp.y+bob).setDepth(dep);this.body.scaleX=this.face;
    this.shadow.setPosition(sp.x,sp.y).setDepth(dep-5).setScale(dashing?1.3:1,1);this.light.setPosition(sp.x,sp.y-6);
    const alive=this.en.filter(e=>e.hp>0);
@@ -228,20 +231,23 @@ function makeScene(){
    {const wl=JD(k.J)||inp.atk,wh=JD(k.K)||inp.hvy;if(wh){this.buf=.3;this.bufH=true}else if(wl){this.buf=.25;this.bufH=false}else this.buf-=dt}
    if(this.buf>0&&this.cd<=0&&!dashing){this.buf=0;const hv=this.bufH;if(hv!==this.cH)this.combo=0;this.cH=hv;const st=this.combo;this.combo=(st+1)%3;this.comboT=st===2?0:hv?1.3:.7;
     if(Math.abs(ax)>.2)this.face=ax>0?1:-1;
-    const pl=Math.atan2(Math.sin(ang)*2,Math.cos(ang));if(st<2){const sg=st?-1:1,span=hv?2.2:1.75;this.cd=hv?.62:.27;this.sw={hv,st,ang,aw,a0:pl-sg*span,a1:pl+sg*span,t:0,dur:hv?.44:.2,hold:hv?.18:.12,sg,hitAt:hv?.55:.45,dmg:hv?20:10,rg:hv?134:118,hw:hv?1.6:1.3,kb:hv?1.5:1,R:hv?106:92,tl:hv?2.1:1.7};p.x+=aw.x*6;p.y+=aw.y*6}
+    const pl=Math.atan2(Math.sin(ang)*2,Math.cos(ang));if(st<2){const sg=st?-1:1,span=hv?2.2:1.75;this.cd=hv?.7:.33;this.sw={hv,st,ang,aw,a0:pl-sg*span,a1:pl+sg*span,t:0,dur:hv?.56:.28,hold:hv?.18:.12,sg,hitAt:hv?.62:.58,dmg:hv?20:10,rg:hv?134:118,hw:hv?1.6:1.3,kb:hv?1.5:1,R:hv?106:92,tl:hv?2.1:1.7};p.x+=aw.x*6;p.y+=aw.y*6}
     else if(hv){this.cd=1;this.sw={hv,st,spin:true,ang,aw,a0:pl-.6,a1:pl-.6+Math.PI*2,t:0,dur:.62,hold:.2,sg:1,hitAt:.45,dmg:40,rg:142,hw:4,kb:2.2,R:110,tl:3.2}}
     else{this.cd=.55;this.sw={hv,st,thrust:true,ang,aw,t:0,dur:.26,hold:.14,sg:1,hitAt:.5,dmg:20,rg:170,hw:.45,kb:1.7}}}
    inp.atk=inp.hvy=false;
-   const sh={x:sp.x+this.face*8,y:sp.y+HIP-24+bob};let rot=this.face>0?1.2:Math.PI-1.2,as=1,ext=null,armA=0;
+   const sh={x:sp.x+this.face*shO[0],y:sp.y+HIP+shO[1]+bob};let rot=this.face>0?1.2:Math.PI-1.2,as=1,ext=null,armA=0;
    this.fx.clear();
    if(this.sw){const w=this.sw;w.t+=dt;const f=Math.min(1,w.t/w.dur),al=f<1?1:Math.max(0,1-(w.t-w.dur)/w.hold);
-    if(!w.thrust){const e=w.hv?f*f*(3-2*f):1-Math.pow(1-f,2),th=w.a0+(w.a1-w.a0)*e,cy0=sh.y+10,P=(t,r)=>({x:sh.x+Math.cos(t)*r,y:cy0+Math.sin(t)*r*.5});
-     rot=Math.atan2(Math.sin(th)*.5,Math.cos(th));as=Math.max(.55,Math.hypot(Math.cos(th),Math.sin(th)*.5));sh.y=cy0;armA=rot;ext=.94*as;
-     const tail=th-w.sg*Math.min(w.tl,Math.abs(th-w.a0)),n=w.spin?20:10,r1=w.R*1.08,fc=w.hv?0xffc46a:0xfff1c0,fa=w.hv?.75:.6,edge=[];
-     for(let i=0;i<n;i++){const s0=tail+(th-tail)*i/n,s1=tail+(th-tail)*(i+1)/n;this.fx.fillStyle(fc,(i+1)/n*fa*al);this.fx.fillPoints([P(s0,r1),P(s1,r1),P(s1,34),P(s0,34)],true);if(!i)edge.push(P(s0,r1));edge.push(P(s1,r1))}
-     this.fx.lineStyle(w.hv?5:3,w.hv?0xfff1c0:0xa6f5f3,al);this.fx.strokePoints(edge,false);
-     if(w.spin){const c=Math.cos(e*Math.PI*2);this.body.scaleX=this.face*(Math.abs(c)<.18?(c<0?-.18:.18):c);this.body.angle=0;this.body.y-=Math.sin(Math.PI*f)*7;this.cape.angle=48*Math.sin(Math.PI*f)}
-     else this.body.angle=this.face*w.sg*(w.hv?-16+32*e:-10+20*e)}
+    if(!w.thrust){const aP=w.spin?0:w.hv?.34:.3,v=Math.max(0,(f-aP)/(1-aP)),u=aP?Math.min(1,f/aP):1,e=w.spin?f*f*(3-2*f):w.hv?v*v*(3-2*v):1-Math.pow(1-v,2),uu=u*u*(3-2*u);
+     const thA=w.spin?w.a0+(w.a1-w.a0)*e:w.a0-w.sg*.3*uu+(w.a1-w.a0+w.sg*.3)*e,lag=w.spin?0:w.sg*(-1*uu*(1-v)*(1-v)+.55*v*v),th=thA+lag;
+     const cy0=sh.y+10,P=(t,r)=>({x:sh.x+Math.cos(t)*r,y:cy0+Math.sin(t)*r*.5}),pj=t=>Math.hypot(Math.cos(t),Math.sin(t)*.5);
+     rot=Math.atan2(Math.sin(th)*.5,Math.cos(th));as=Math.max(.55,pj(th));sh.y=cy0;
+     if(!w.spin){sh.x+=Math.cos(thA)*5;armA=Math.atan2(Math.sin(thA)*.5,Math.cos(thA));ext=(f<aP?.92-.42*uu:.5+.5*Math.sin(Math.PI*Math.pow(v,.75))*(v<.5?1:.75)+.12*(v>.5?(v-.5)*2:0))*Math.max(.6,pj(thA))}
+     const s0=w.spin?w.a0:w.a0-w.sg*1.3,tail=th-w.sg*Math.min(w.tl,Math.abs(th-s0)),n=w.spin?20:10,r1=w.R*1.08,fc=w.hv?0xffc46a:0xfff1c0,fa=(w.hv?.75:.6)*(w.spin?1:Math.min(1,v*4)),edge=[];
+     if(f>=aP){for(let i=0;i<n;i++){const a=tail+(th-tail)*i/n,b=tail+(th-tail)*(i+1)/n;this.fx.fillStyle(fc,(i+1)/n*fa*al);this.fx.fillPoints([P(a,r1),P(b,r1),P(b,34),P(a,34)],true);if(!i)edge.push(P(a,r1));edge.push(P(b,r1))}
+      this.fx.lineStyle(w.hv?5:3,w.hv?0xfff1c0:0xa6f5f3,al*Math.min(1,v*4+(w.spin?1:0)));this.fx.strokePoints(edge,false)}
+     if(w.spin){const c=Math.cos(e*Math.PI*2);this.body.scaleX=this.face*(Math.abs(c)<.18?(c<0?-.18:.18):c);this.body.angle=0;this.body.y-=Math.sin(Math.PI*f)*7;this.cape.angle=48*Math.sin(Math.PI*f);armA=rot;ext=.94*as}
+     else{const ba=w.sg*(w.hv?-13*uu+27*e:-9*uu+19*e);this.body.angle=this.face*ba;sh.x+=this.face*60*Math.sin(ba*Math.PI/180)}}
     else{const cx=Math.cos(w.ang),cy=Math.sin(w.ang),g=Math.max(0,(f-.35)/.65),ln=f<.35?-9:16;
      rot=w.ang;armA=rot;ext=f<.35?.85-.45*f/.35:.4+.6*(1-Math.pow(1-g,3));sh.x+=this.face*72*Math.sin(ln*Math.PI/180);
      if(f>=.35&&f<1){p.x+=w.aw.x*170*dt;p.y+=w.aw.y*170*dt}
@@ -257,7 +263,7 @@ function makeScene(){
    let hx,hy;
    if(ext!==null){hx=Math.cos(armA)*(A1+A2)*ext;hy=Math.sin(armA)*(A1+A2)*ext}
    else if(dashing){rot=this.face>0?2.5:Math.PI-2.5;hx=-this.face*11;hy=15}
-   else if(moving){rot+=Math.sin(this.phase)*.16*this.face;hx=this.face*(7+fB[0]*.55);hy=21-Math.abs(fB[0])*.2}
+   else if(moving){rot+=Math.sin(this.phase)*.2*this.face;hx=this.face*(5+fB[0]*.85);hy=21-Math.abs(fB[0])*.35}
    else{hx=this.face*7;hy=22+Math.sin(now/500)*.5}
    {const r=ik(hx,hy,A1,A2,this.face),ad=dep+(Math.sin(rot)>-.25?1:-1),fl=Math.cos(rot)<0;
     this.aU.setPosition(sh.x,sh.y).setRotation(r.a1).setFlipY(Math.cos(r.a1)<0).setDepth(ad);
