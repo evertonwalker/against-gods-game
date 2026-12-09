@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Against Gods — sala de teste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<!-- O id "arte" e a classe "on" são o que src/game.js usa para saber que a sala está visível. -->
+<main id="arte" class="on">
+ <h1>Against Gods</h1>
+ <p class="intro">Sala de teste jogável, feita com Phaser 3. Câmera isométrica, herói montado em partes e cães de sombra com três níveis de força.</p>
+ <div id="game"></div>
+ <div class="pad" id="pad">
+  <button type="button" class="pill" id="b-atk">Atacar</button>
+  <button type="button" class="pill" id="b-dash">Dash</button>
+  <button type="button" class="pill" id="b-mag">Magia</button>
+ </div>
+ <p class="intro" id="gstat">Carregando o Phaser…</p>
+ <div class="chips">
+  <div><b>No teclado</b><br>WASD ou setas para andar, J ou clique para atacar, Espaço para o dash, K para a magia, R para recomeçar.</div>
+  <div><b>No celular</b><br>Arraste o dedo sobre a sala para andar e use os três botões abaixo dela.</div>
+  <div><b>Regras</b><br>Herói com 100 de vida e 50 de mana. Espada tira 10, onda tira 20 e gasta 25 de mana; cada inimigo derrotado devolve 25.</div>
+ </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
