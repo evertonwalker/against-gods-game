@@ -15,7 +15,7 @@ const O='stroke="#0b0808" stroke-width="2" stroke-linejoin="round" stroke-lineca
 const svg=(w,h,body)=>'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+DEFS+'<g '+O+'>'+body+'</g></svg>';
 const TEX={
 h_torso:svg(120,160,
- '<path d="M40 56 L50 54 L50 94 L41 96 Z" fill="#8c5c3c"/><path d="M40 78 L50 76 L50 92 L41 94 Z" fill="#a87a2a"/><circle cx="45" cy="99" r="6" fill="#8c5c3c"/>'
+ ''
 +'<path d="M56 38 L68 38 L70 54 L54 54 Z" fill="#a06c48"/>'
 +'<path d="M42 52 Q62 44 84 52 L86 80 L80 106 L46 106 L40 80 Z" fill="url(#a)"/>'
 +'<path d="M48 70 Q62 78 80 68 M62 56 V102 M52 86 Q62 90 76 84" fill="none" stroke-width="1.4" opacity=".7"/>'
@@ -26,24 +26,30 @@ h_torso:svg(120,160,
 +'<path d="M52 24 Q52 8 65 8 Q78 8 79 24 Q80 30 78 33 L81 37 L78 39 Q76 45 68 45 Q56 45 53 34 Z" fill="url(#s)"/>'
 +'<path d="M67 24 q5 -3 9 0" fill="none" stroke-width="2.2"/><circle cx="72.5" cy="28" r="1.6" fill="#0b0808" stroke="none"/><path d="M70 39 q3 1.5 6 -1" fill="none" stroke-width="1.3"/>'
 +'<path d="M50 30 Q43 6 64 3 Q84 1 83 21 L77 15 L75 22 L69 13 L65 22 L59 17 L57 31 L52 35 Z" fill="#17161b"/><path d="M55 11 Q64 5 75 8" fill="none" stroke="#56627a" stroke-width="2"/>'),
-h_leg:svg(40,100,
- '<path d="M12 1 L28 1 L27 46 L14 46 Z" fill="#23262d"/><path d="M22 2 L28 1 L27 46 L22 46 Z" fill="#14161b" stroke="none"/>'
-+'<path d="M14 44 L27 44 L26 86 L15 86 Z" fill="url(#b)"/><path d="M17 48 L18 82" stroke="#fbe9b4" stroke-width="1.5"/><ellipse cx="20.5" cy="45" rx="7.5" ry="4.5" fill="#a87a2a"/>'
-+'<path d="M13 84 L27 84 L36 93 Q38 99 32 99 L13 99 Z" fill="#3b2619"/>'),
-h_arm:svg(210,50,
- '<path d="M8 17 Q14 13 30 17.5 L72 20 L72 30 L30 33 Q14 37 8 33 Z" fill="url(#sv)"/><path d="M44 18.4 L64 19.5 L64 30.5 L44 31.8 Z" fill="url(#b)"/><path d="M49 19 V31 M57 19.4 V31" stroke-width="1.2" opacity=".6"/>'
-+'<rect x="83" y="8" width="6" height="34" rx="2" fill="url(#b)"/>'
-+'<path d="M89 18 L188 20 L207 25 L188 30 L89 32 Z" fill="url(#bl)"/><path d="M94 25 H186" stroke="#6e4a14" stroke-width="1.4"/><path d="M90 19 L188 21 L204 25" fill="none" stroke="#a6f5f3" stroke-width="1.6"/>'
-+'<rect x="70" y="16.5" width="13" height="17" rx="5" fill="#dba77e"/><path d="M74 18 V32 M78 18 V32" stroke-width="1" opacity=".5"/>'),
+h_thigh:svg(40,50,
+ '<path d="M12 1 L28 1 L27 46 L14 46 Z" fill="#23262d"/><path d="M22 2 L28 1 L27 46 L22 46 Z" fill="#14161b" stroke="none"/>'),
+h_shin:svg(40,60,
+ '<g transform="translate(0,-42)"><path d="M14 44 L27 44 L26 86 L15 86 Z" fill="url(#b)"/><path d="M17 48 L18 82" stroke="#fbe9b4" stroke-width="1.5"/><ellipse cx="20.5" cy="45" rx="7.5" ry="4.5" fill="#a87a2a"/>'
++'<path d="M13 84 L27 84 L36 93 Q38 99 32 99 L13 99 Z" fill="#3b2619"/></g>'),
+h_uarm:svg(48,24,
+ '<path d="M4 5 Q10 1 22 4.5 L42 6 L42 18 L22 19.5 Q10 23 4 19 Z" fill="url(#sv)"/>'),
+h_farm:svg(52,24,
+ '<path d="M3 6 L38 7 L38 17 L3 18 Z" fill="url(#sv)"/><path d="M10 5.4 L31 6.4 L31 17.6 L10 18.6 Z" fill="url(#b)"/><path d="M16 6 V18 M24 6.4 V18" stroke-width="1.2" opacity=".6"/>'
++'<rect x="33" y="3.5" width="13" height="17" rx="5" fill="#dba77e"/><path d="M37 5 V19 M41 5 V19" stroke-width="1" opacity=".5"/>'),
+h_sword:svg(140,50,
+ '<rect x="6" y="8" width="6" height="34" rx="2" fill="url(#b)"/>'
++'<path d="M12 18 L111 20 L130 25 L111 30 L12 32 Z" fill="url(#bl)"/><path d="M17 25 H109" stroke="#6e4a14" stroke-width="1.4"/><path d="M13 19 L111 21 L127 25" fill="none" stroke="#a6f5f3" stroke-width="1.6"/>'),
 h_cape:svg(70,110,
  '<path d="M10 4 L60 4 Q70 60 58 106 L44 96 L32 108 L20 96 L8 106 Q0 60 10 4 Z" fill="url(#c)"/><path d="M22 10 Q18 60 22 96 M36 10 Q36 60 34 104 M50 10 Q54 60 48 98" fill="none" stroke-width="1.3" opacity=".45"/>'),
 hound:svg(150,100,
- '<path d="M58 70 L60 94 L69 94 L67 70 Z M104 64 L108 94 L117 94 L111 62 Z" fill="#0a0510"/>'
-+'<path d="M30 50 Q50 36 86 40 Q104 30 116 34 L132 26 L129 42 Q143 48 145 58 Q134 67 120 62 Q112 70 100 68 L98 94 L89 94 L88 70 Q70 76 52 72 L49 94 L40 94 L40 70 Q28 66 26 56 Q14 50 8 34 Q24 42 30 50 Z" fill="url(#h)"/>'
+ ''
++'<path d="M30 50 Q50 36 86 40 Q104 30 116 34 L132 26 L129 42 Q143 48 145 58 Q134 67 120 62 Q112 72 100 72 Q70 78 52 75 Q40 75 38 70 Q28 66 26 56 Q14 50 8 34 Q24 42 30 50 Z" fill="url(#h)"/>'
 +'<path d="M66 40 L72 24 L80 39 M82 39 L90 22 L97 35 M100 34 L110 20 L112 34" fill="#221430"/>'
 +'<path d="M44 52 Q70 44 96 48" fill="none" stroke="#6a4f86" stroke-width="2" opacity=".8"/>'
 +'<circle cx="127" cy="46" r="8" fill="#ff5a3a" opacity=".35" stroke="none"/><circle cx="127" cy="46" r="3.6" fill="#ffb199" stroke="#ff3a1a" stroke-width="1.5"/>'
 +'<path d="M128 60 l3 5 l3 -5 l3 5" fill="none" stroke="#e9e1d0" stroke-width="1.6"/>'),
+h_hleg:svg(16,32,'<path d="M3 1 L13 1 L11.5 30 L3.5 30 Z" fill="url(#h)"/>'),
+h_hlegb:svg(16,32,'<path d="M3 1 L13 1 L11.5 30 L3.5 30 Z" fill="#0a0510"/>'),
 wave:'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="150" viewBox="0 0 120 150">'+DEFS
 +'<path d="M2 34 Q64 54 66 75 Q64 98 2 116 Q38 94 38 75 Q38 56 2 34 Z" fill="#2a9fd0" opacity=".4"/>'
 +'<path d="M30 6 Q116 42 116 75 Q116 108 30 144 Q74 108 74 75 Q74 42 30 6 Z" fill="url(#w)"/>'
@@ -54,10 +60,11 @@ wave:'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="150" viewBox="
 vase:svg(40,60,
  '<path d="M14 4 H26 L24 12 Q36 22 34 38 Q32 52 24 56 H16 Q8 52 6 38 Q4 22 16 12 Z" fill="url(#t)"/><path d="M7 30 H33 M6.5 36 H33.5" stroke="#1a0f0a" stroke-width="2.5"/><path d="M14 12 Q6 14 9 24 M26 12 Q34 14 31 24" fill="none"/><path d="M12 20 Q10 34 14 48" fill="none" stroke="#e8a070" stroke-width="1.5" opacity=".7"/>')
 };
+const ik=(tx,ty,l1,l2,bend)=>{const d=Math.min(l1+l2-.01,Math.max(Math.abs(l1-l2)+.01,Math.hypot(tx,ty)||.01)),a=Math.atan2(ty,tx),k=Math.acos((l1*l1+d*d-l2*l2)/(2*l1*d)),a1=a+bend*k,jx=Math.cos(a1)*l1,jy=Math.sin(a1)*l1;return {a1,jx,jy,a2:Math.atan2(Math.sin(a)*d-jy,Math.cos(a)*d-jx),hx:Math.cos(a)*d,hy:Math.sin(a)*d}};
 const inp={x:0,y:0,atk:false,hvy:false,dash:false,mag:false};
 [["b-atk","atk"],["b-hvy","hvy"],["b-dash","dash"],["b-mag","mag"]].forEach(([id,k])=>{const b=document.getElementById(id);if(b)b.addEventListener("pointerdown",e=>{e.preventDefault();inp[k]=true})});
 let game=null;
-const PR=118,W=960,H=540,R=880,K=.98,OX=R*K+90,OY=150,S=.46,HIP=-97*S;
+const PR=118,W=960,H=540,R=880,K=.98,OX=R*K+90,OY=150,S=.46,HIP=-97*S;const L1=44*S,L2=54*S,A1=30*S,A2=32*S;
 const iso=(x,y)=>({x:OX+(x-y)*K,y:OY+(x+y)*K/2});
 const toW=(sx,sy)=>{const x=sx/2+sy,y=sy-sx/2,l=Math.hypot(x,y)||1;return {x:x/l,y:y/l}};
 function makeScene(){
@@ -121,12 +128,15 @@ function makeScene(){
    {const s0=iso(this.p.x,this.p.y);this.shadow.setPosition(s0.x,s0.y);this.cameras.main.setBounds(0,0,OX*2,OY+R*K+110).startFollow(this.shadow,true,.12,.12).centerOn(s0.x,s0.y)}
    this.light=this.add.image(0,0,"glow").setTint(0x58d8e8).setBlendMode("ADD").setAlpha(.2).setDisplaySize(320,160).setDepth(5);
    const mk=(k,ox,oy,x,y)=>this.add.image(x,y,k).setOrigin(ox,oy).setScale(S);
-   this.cape=mk("h_cape",.5,.04,-6,HIP-27);this.legB=mk("h_leg",.5,.02,-4,HIP).setTint(0x8a8a8a);this.legF=mk("h_leg",.5,.02,4,HIP);this.torso=mk("h_torso",.5,.675,0,HIP);
-   this.body=this.add.container(0,0,[this.cape,this.legB,this.legF,this.torso]);
-   this.arm=this.add.image(0,0,"h_arm").setOrigin(14/210,.5).setScale(S);
+   this.cape=mk("h_cape",.5,.04,-6,HIP-27);
+   this.bU=mk("h_uarm",8/48,.5,-5,HIP-25).setTint(0x8a8a8a);this.bF=mk("h_farm",6/52,.5,0,0).setTint(0x8a8a8a);
+   this.thB=mk("h_thigh",.5,.02,-4,HIP).setTint(0x8a8a8a);this.shB=mk("h_shin",20.5/40,.05,0,0).setTint(0x8a8a8a);this.thF=mk("h_thigh",.5,.02,4,HIP);this.shF=mk("h_shin",20.5/40,.05,0,0);
+   this.torso=mk("h_torso",.5,.675,0,HIP);
+   this.body=this.add.container(0,0,[this.cape,this.bU,this.bF,this.thB,this.shB,this.thF,this.shF,this.torso]);
+   this.aU=this.add.image(0,0,"h_uarm").setOrigin(8/48,.5).setScale(S);this.aF=this.add.image(0,0,"h_farm").setOrigin(6/52,.5).setScale(S);this.arm=this.add.image(0,0,"h_sword").setOrigin(0,.5).setScale(S);this.armP=[this.aU,this.aF,this.arm];
    this.fx=this.add.graphics();this.poolG=this.add.graphics().setDepth(4.5);this.tele=this.add.graphics().setDepth(4);
    const TIER={1:{max:30,dmg:5,sc:.8,sp:1.15},2:{max:50,dmg:10,sc:1,sp:1},3:{max:100,dmg:25,sc:1.4,sp:.8}};
-   this.en=[[70,70,1],[R-90,90,2],[90,R-90,1],[R-90,R-90,3],[R/2,90,2],[90,R/2,1],[R-100,R/2,2]].map(([x,y,tier],i)=>Object.assign({w:{x,y},i,tier,sh:this.add.ellipse(0,0,56,18,0x000000,.45),s:this.add.image(0,0,"hound").setOrigin(.5,.93).setScale(.5),hp:TIER[tier].max,t:1+Math.random()*2,st:"chase",v:{x:0,y:0},wet:0},TIER[tier]));
+   this.en=[[70,70,1],[R-90,90,2],[90,R-90,1],[R-90,R-90,3],[R/2,90,2],[90,R/2,1],[R-100,R/2,2]].map(([x,y,tier],i)=>Object.assign({w:{x,y},i,tier,sh:this.add.ellipse(0,0,56,18,0x000000,.45),s:this.mkHound(),hp:TIER[tier].max,t:1+Math.random()*2,st:"chase",v:{x:0,y:0},wet:0},TIER[tier]));
    this.bars=this.add.graphics().setDepth(8400);
    this.tHP=this.add.text(134,24,"",{fontFamily:"Alegreya Sans, sans-serif",fontSize:"16px",fontStyle:"bold",color:"#ffffff",stroke:"#0b0808",strokeThickness:3}).setOrigin(.5).setDepth(9001).setScrollFactor(0);
    this.keys=this.input.keyboard.addKeys("W,A,S,D,UP,LEFT,DOWN,RIGHT,SPACE,J,K,L,R");
@@ -140,6 +150,8 @@ function makeScene(){
    inp.atk=inp.hvy=inp.dash=inp.mag=false;
    this.ready=true;stat.textContent="Explore a sala e derrote os sete cães de sombra: as espadas ao lado da vida de cada um mostram a força dele. Um círculo vermelho aparece no chão antes do bote: use o dash para escapar.";
   }
+  mkHound(){const L=(k,x,y)=>this.add.image(x,y,k).setOrigin(.5,.06),legs=[L("h_hlegb",35,-27),L("h_hlegb",-12,-24),L("h_hleg",18,-25),L("h_hleg",-30,-24)],b=this.add.image(0,0,"hound").setOrigin(.5,.93),c=this.add.container(0,0,[legs[0],legs[1],b,legs[2],legs[3]]),kids=[b].concat(legs);
+   c.legs=legs;c.setTint=t=>{kids.forEach(k=>k.setTint(t));return c};c.setTintFill=t=>{kids.forEach(k=>k.setTintFill(t));return c};c.clearTint=()=>{kids.forEach(k=>k.clearTint());return c};return c}
   drop(x,y,vx,vy,r,col){const c=this.add.circle(x,y,r,col||0xcff3fb,.95).setDepth(6500);this.tweens.add({targets:c,x:x+vx,y:y+vy,alpha:0,scale:.3,duration:380,ease:"Quad.out",onComplete:()=>c.destroy()})}
   float(x,y,txt,col){const m=this.add.text(x,y,txt,{fontFamily:"Alegreya Sans, sans-serif",fontSize:"18px",fontStyle:"bold",color:col,stroke:"#0b0808",strokeThickness:4}).setOrigin(.5).setDepth(8500);this.tweens.add({targets:m,y:y-36,alpha:0,duration:900,onComplete:()=>m.destroy()})}
   breakVase(v){
@@ -190,10 +202,20 @@ function makeScene(){
    if(dashing){
     for(let i=0;i<3;i++){const s=this.add.image(sp.x+(Math.random()-.5)*26,sp.y-8-Math.random()*54,"streak").setRotation(Math.atan2(this.dirS.y,this.dirS.x)).setAlpha(.75).setDepth(dep-2).setScale(.6+Math.random()*.9,1);this.tweens.add({targets:s,x:s.x-this.dirS.x*70,y:s.y-this.dirS.y*36,alpha:0,duration:240,onComplete:()=>s.destroy()})}
     const gh=this.add.image(sp.x,sp.y+HIP,"h_torso").setOrigin(.5,.675).setScale(S*this.face,S).setTint(0x7fe8f0).setAlpha(.4).setDepth(dep-3).setAngle(this.face*18);this.tweens.add({targets:gh,alpha:0,duration:230,onComplete:()=>gh.destroy()})}
-   if(dashing){this.legF.angle=-58;this.legB.angle=52;this.cape.angle=62;this.body.angle=this.face*18;this.body.scaleY=.94}
-   else if(moving){this.phase+=dt*13;const s=Math.sin(this.phase);this.legF.angle=s*30;this.legB.angle=-s*30;this.cape.angle=10+s*6;this.body.angle=this.face*4;this.body.scaleY=1}
-   else{this.legF.angle*=.7;this.legB.angle*=.7;this.cape.angle=3+Math.sin(now/600)*3;this.body.angle=0;this.body.scaleY=1+Math.sin(now/500)*.012}
-   const bob=moving&&!dashing?-Math.abs(Math.sin(this.phase))*2.5:0;
+   let fF,fB,hipD=0,bH;
+   if(dashing){fF=[17,8];fB=[-18,3];hipD=6;bH=[-15,12];this.cape.angle=62;this.body.angle=this.face*18}
+   else if(moving){this.phase+=dt*10.5*Math.max(.5,ml);const bk=this.dirS.x*this.face<-.1?-1:1,st=11*(.45+.55*Math.abs(this.dirS.x))*bk,foot=ph=>{const c=((ph/6.2832)%1+1)%1;return c<.55?[st*(1-2*c/.55),0]:[st*(-1+2*(c-.55)/.45),Math.sin(Math.PI*(c-.55)/.45)*7]};
+    fF=foot(this.phase);fB=foot(this.phase+Math.PI);hipD=1.6+Math.cos(this.phase*2)*1.2;bH=[2+fF[0]*.8,24-Math.abs(fF[0])*.25];this.cape.angle=10+Math.sin(this.phase)*6;this.body.angle=this.face*5}
+   else{fF=[5,0];fB=[-5,0];hipD=.7+Math.sin(now/500)*.6;bH=[2,26];this.cape.angle=3+Math.sin(now/600)*3;this.body.angle=0}
+   if(this.sw&&!dashing){const w=this.sw,f=Math.min(1,w.t/w.dur);
+    if(w.thrust){const g=f<.35?0:Math.min(1,(f-.35)/.3);fF=[3+14*g,0];fB=[-7-6*g,0];hipD=3+3.5*g;bH=[-12,14]}
+    else if(w.spin){fF=[4,Math.sin(Math.PI*f)*5];fB=[-5,0];hipD=2.5;bH=[-14,6]}
+    else{const e=f*f*(3-2*f);fF=[7+4*e,0];fB=[-8-2*e,0];hipD=w.hv?4.5:3;bH=[-10+w.sg*4*e,16]}}
+   this.body.scaleY=1;
+   {const GH=-HIP-hipD,leg=(th,sn,hx,t)=>{const r=ik(t[0],GH-t[1],L1,L2,-1);th.setPosition(hx,HIP).setRotation(r.a1-Math.PI/2);sn.setPosition(hx+r.jx,HIP+r.jy).setRotation(r.a2-Math.PI/2)};
+    leg(this.thF,this.shF,4,fF);leg(this.thB,this.shB,-4,fB);
+    const r=ik(bH[0],bH[1],A1,A2,1);this.bU.setRotation(r.a1);this.bF.setPosition(-5+r.jx,HIP-25+r.jy).setRotation(r.a2)}
+   const bob=hipD;
    this.body.setPosition(sp.x,sp.y+bob).setDepth(dep);this.body.scaleX=this.face;
    this.shadow.setPosition(sp.x,sp.y).setDepth(dep-5).setScale(dashing?1.3:1,1);this.light.setPosition(sp.x,sp.y-6);
    const alive=this.en.filter(e=>e.hp>0);
@@ -210,18 +232,18 @@ function makeScene(){
     else if(hv){this.cd=1;this.sw={hv,st,spin:true,ang,aw,a0:pl-.6,a1:pl-.6+Math.PI*2,t:0,dur:.62,hold:.2,sg:1,hitAt:.45,dmg:40,rg:142,hw:4,kb:2.2,R:110,tl:3.2}}
     else{this.cd=.55;this.sw={hv,st,thrust:true,ang,aw,t:0,dur:.26,hold:.14,sg:1,hitAt:.5,dmg:20,rg:170,hw:.45,kb:1.7}}}
    inp.atk=inp.hvy=false;
-   const sh={x:sp.x+this.face*8,y:sp.y+HIP-24+bob};let rot=this.face>0?1.2:Math.PI-1.2,as=1;
+   const sh={x:sp.x+this.face*8,y:sp.y+HIP-24+bob};let rot=this.face>0?1.2:Math.PI-1.2,as=1,ext=null,armA=0;
    this.fx.clear();
    if(this.sw){const w=this.sw;w.t+=dt;const f=Math.min(1,w.t/w.dur),al=f<1?1:Math.max(0,1-(w.t-w.dur)/w.hold);
     if(!w.thrust){const e=w.hv?f*f*(3-2*f):1-Math.pow(1-f,2),th=w.a0+(w.a1-w.a0)*e,cy0=sh.y+10,P=(t,r)=>({x:sh.x+Math.cos(t)*r,y:cy0+Math.sin(t)*r*.5});
-     rot=Math.atan2(Math.sin(th)*.5,Math.cos(th));as=Math.max(.55,Math.hypot(Math.cos(th),Math.sin(th)*.5));sh.y=cy0;
+     rot=Math.atan2(Math.sin(th)*.5,Math.cos(th));as=Math.max(.55,Math.hypot(Math.cos(th),Math.sin(th)*.5));sh.y=cy0;armA=rot;ext=.94*as;
      const tail=th-w.sg*Math.min(w.tl,Math.abs(th-w.a0)),n=w.spin?20:10,r1=w.R*1.08,fc=w.hv?0xffc46a:0xfff1c0,fa=w.hv?.75:.6,edge=[];
-     for(let i=0;i<n;i++){const s0=tail+(th-tail)*i/n,s1=tail+(th-tail)*(i+1)/n;this.fx.fillStyle(fc,(i+1)/n*fa*al);this.fx.fillPoints([P(s0,r1),P(s1,r1),P(s1,40),P(s0,40)],true);if(!i)edge.push(P(s0,r1));edge.push(P(s1,r1))}
+     for(let i=0;i<n;i++){const s0=tail+(th-tail)*i/n,s1=tail+(th-tail)*(i+1)/n;this.fx.fillStyle(fc,(i+1)/n*fa*al);this.fx.fillPoints([P(s0,r1),P(s1,r1),P(s1,34),P(s0,34)],true);if(!i)edge.push(P(s0,r1));edge.push(P(s1,r1))}
      this.fx.lineStyle(w.hv?5:3,w.hv?0xfff1c0:0xa6f5f3,al);this.fx.strokePoints(edge,false);
-     if(w.spin){const c=Math.cos(e*Math.PI*2);this.body.scaleX=this.face*(Math.abs(c)<.18?(c<0?-.18:.18):c);this.body.angle=0;this.body.y-=Math.sin(Math.PI*f)*7;this.cape.angle=48*Math.sin(Math.PI*f);this.legF.angle=18;this.legB.angle=-18}
+     if(w.spin){const c=Math.cos(e*Math.PI*2);this.body.scaleX=this.face*(Math.abs(c)<.18?(c<0?-.18:.18):c);this.body.angle=0;this.body.y-=Math.sin(Math.PI*f)*7;this.cape.angle=48*Math.sin(Math.PI*f)}
      else this.body.angle=this.face*w.sg*(w.hv?-16+32*e:-10+20*e)}
-    else{const cx=Math.cos(w.ang),cy=Math.sin(w.ang),g=Math.max(0,(f-.35)/.65),off=f<.35?-12*f/.35:-12+22*(1-Math.pow(1-g,3)),ln=f<.35?-9:16;
-     rot=w.ang;sh.x+=cx*off+this.face*72*Math.sin(ln*Math.PI/180);sh.y+=cy*off;
+    else{const cx=Math.cos(w.ang),cy=Math.sin(w.ang),g=Math.max(0,(f-.35)/.65),ln=f<.35?-9:16;
+     rot=w.ang;armA=rot;ext=f<.35?.85-.45*f/.35:.4+.6*(1-Math.pow(1-g,3));sh.x+=this.face*72*Math.sin(ln*Math.PI/180);
      if(f>=.35&&f<1){p.x+=w.aw.x*170*dt;p.y+=w.aw.y*170*dt}
      if(f>=.35){const L=20+70*Math.min(1,g*1.6),bx=sh.x+cx*88,by=sh.y+cy*88,tx=bx+cx*L,ty=by+cy*L;
       this.fx.fillStyle(0xfff1c0,.5*al);this.fx.fillTriangle(bx-cy*9,by+cx*9,bx+cy*9,by-cx*9,tx,ty);for(const o of [-13,13]){this.fx.lineStyle(2,0xfff1c0,.5*al);this.fx.lineBetween(sh.x+cx*(30-g*20)-cy*o,sh.y+cy*(30-g*20)+cx*o,sh.x+cx*84-cy*o*.6,sh.y+cy*84+cx*o*.6)}
@@ -232,9 +254,16 @@ function makeScene(){
      for(const en of alive){const q=iso(en.w.x,en.w.y),dx=q.x-chest.x,dy=(q.y-22-chest.y)*1.5,d=Math.hypot(dx,dy);if(d<rg&&Math.abs(Phaser.Math.Angle.Wrap(Math.atan2(dy,dx)-w.ang))<hw){any=true;if(w.spin){const dd=Math.hypot(en.w.x-p.x,en.w.y-p.y)||1;this.hit(en,(en.w.x-p.x)/dd*kb,(en.w.y-p.y)/dd*kb,w.dmg)}else this.hit(en,w.aw.x*kb,w.aw.y*kb,w.dmg)}}if(any&&w.hv)this.cameras.main.shake(90,w.spin?.006:.0035);
      for(const v of this.vases){if(!v.alive)continue;const dx=v.q.x-chest.x,dy=(v.q.y-16-chest.y)*1.5,d=Math.hypot(dx,dy);if(d<rg-6&&Math.abs(Phaser.Math.Angle.Wrap(Math.atan2(dy,dx)-w.ang))<hw+.1)this.breakVase(v)}}
     if(w.t>w.dur+w.hold)this.sw=null}
-   else if(dashing)rot=this.face>0?2.5:Math.PI-2.5;
-   else if(moving)rot+=Math.sin(this.phase)*.18*this.face;
-   this.arm.setPosition(sh.x,sh.y).setScale(S*as,S).setRotation(rot).setFlipY(Math.cos(rot)<0).setDepth(dep+(Math.sin(rot)>-.25?1:-1));this.fx.setDepth(dep+2);
+   let hx,hy;
+   if(ext!==null){hx=Math.cos(armA)*(A1+A2)*ext;hy=Math.sin(armA)*(A1+A2)*ext}
+   else if(dashing){rot=this.face>0?2.5:Math.PI-2.5;hx=-this.face*11;hy=15}
+   else if(moving){rot+=Math.sin(this.phase)*.16*this.face;hx=this.face*(7+fB[0]*.55);hy=21-Math.abs(fB[0])*.2}
+   else{hx=this.face*7;hy=22+Math.sin(now/500)*.5}
+   {const r=ik(hx,hy,A1,A2,this.face),ad=dep+(Math.sin(rot)>-.25?1:-1),fl=Math.cos(rot)<0;
+    this.aU.setPosition(sh.x,sh.y).setRotation(r.a1).setFlipY(Math.cos(r.a1)<0).setDepth(ad);
+    this.aF.setPosition(sh.x+r.jx,sh.y+r.jy).setRotation(r.a2).setFlipY(Math.cos(r.a2)<0).setDepth(ad+.1);
+    this.arm.setPosition(sh.x+r.hx,sh.y+r.hy).setScale(S*as,S).setRotation(rot).setFlipY(fl).setDepth(ad+.05)}
+   this.fx.setDepth(dep+2);
    this.mcd-=dt;
    const wantMag=JD(k.L)||inp.mag;this.noMana=Math.max(0,this.noMana-dt);
    if(wantMag&&this.mana<25)this.noMana=.45;
@@ -270,13 +299,20 @@ function makeScene(){
     e.w.x=Phaser.Math.Clamp(e.w.x,12,R-12);e.w.y=Phaser.Math.Clamp(e.w.y,12,R-12);
     const q=iso(e.w.x,e.w.y),left=e.st==="lunge"||e.st==="land"?e.lf:sp.x<q.x;
     sx*=e.sc;sy*=e.sc;
+    {let la=[0,0,0,0];
+     if(e.st==="chase"&&e.stuck){const s=Math.sin(now/45+e.i)*9;la=[s,-s,-s,s]}
+     else if(e.st==="chase"&&d>26*e.sc){e.ph=(e.ph||e.i)+dt*12*e.sp*(e.wet>0?.6:1);const s=Math.sin(e.ph)*30;la=[s,-s,-s,s];bobE=-Math.abs(Math.cos(e.ph))*3}
+     else if(e.st==="tele"){const f=1-e.t/.55;la=[-24*f,28*f,-24*f,28*f]}
+     else if(e.st==="lunge"){const f=1-Math.max(0,e.t)/e.T,fr=f<.7?-62:-62+90*(f-.7)/.3,bk=f<.5?58:58-70*(f-.5)/.5;la=[fr,bk,fr,bk]}
+     else if(e.st==="land")la=[14,-14,14,-14];
+     e.s.legs.forEach((l,i)=>l.setAngle(la[i]))}
     e.s.setPosition(q.x+offx,q.y+bobE).setScale(left?-sx:sx,sy).setAngle(left?-tilt:tilt).setDepth(100+q.y+(e.st==="lunge"?30:0));e.sh.setPosition(q.x,q.y).setDepth(95+q.y).setScale(e.sc*shS);
     if(e.flash>0){e.flash-=dt;e.s.setTintFill(0xffffff)}else if(e.st==="tele")e.s.setTint(0xff9a7a);else if(e.wet>0)e.s.setTint(0x7fc8ff);else if(e.tier===3)e.s.setTint(0xffa590);else e.s.clearTint();
     {const bw=46*e.sc,by=q.y-62*e.sc+bobE,bx=q.x-bw/2+(e.tier*7),b=this.bars;b.fillStyle(0x0b0808,.9);b.fillRoundedRect(bx-2,by-2,bw+4,10,3);b.fillStyle(0x4a1a1a,1);b.fillRect(bx,by,bw,6);b.fillStyle(0xe0484a,1);b.fillRect(bx,by,bw*Math.max(0,e.hp)/e.max,6);
      const col=[0,0xd9d9d9,0xf0c24a,0xff5a3a][e.tier];for(let i=0;i<e.tier;i++)sword(bx-10-i*13,by+3,col)}
     if(e.st==="tele"){const f=1-e.t/.55;this.tele.lineStyle(3,0xff4a3a,.9);this.tele.strokeEllipse(q.x,q.y,50+f*60,20+f*24);this.tele.fillStyle(0xff4a3a,.18);this.tele.fillEllipse(q.x,q.y,50+f*60,20+f*24)}
    }
-   this.inv-=dt;const al=this.inv>0&&!dashing?(Math.floor(now/70)%2?.45:1):1;this.body.setAlpha(al);this.arm.setAlpha(al);
+   this.inv-=dt;const al=this.inv>0&&!dashing?(Math.floor(now/70)%2?.45:1):1;this.body.setAlpha(al);this.armP.forEach(a=>a.setAlpha(al));
    const u=this.ui;u.clear();u.fillStyle(0x0b0808,.75);u.fillRoundedRect(20,12,228,24,6);u.fillStyle(0xc0392b,1);u.fillRoundedRect(24,16,Math.max(0,220*this.hp/100),16,4);
    for(let i=0;i<2;i++){u.fillStyle(i<this.dashes?0xf3e3cc:0x3a3028,1);u.fillCircle(270+i*26,24,9);u.lineStyle(2,0x0b0808,1);u.strokeCircle(270+i*26,24,9)}
    const nm=this.noMana>0&&Math.floor(now/80)%2;u.fillStyle(nm?0x7a1c1c:0x0b0808,.8);u.fillRoundedRect(20,40,128,18,5);u.fillStyle(0x2f9fe0,1);if(this.mana>0)u.fillRoundedRect(24,43,120*this.mana/50,12,3);u.lineStyle(2,0x0b0808,1);u.lineBetween(84,41,84,57);
@@ -285,7 +321,7 @@ function makeScene(){
    this.tHP.setText(Math.ceil(this.hp)+" / 100");
    this.tD.setText(String(this.drac));this.tB.setText(String(this.bronze));
    if(this.joy){u.lineStyle(3,0xf3e3cc,.5);u.strokeCircle(this.joy.x,this.joy.y,60);u.fillStyle(0xf3e3cc,.5);u.fillCircle(this.joy.x+inp.x*60,this.joy.y+inp.y*60,22)}
-   if(this.hp<=0){this.over=true;this.body.setAngle(this.face*-84).setAlpha(.75);this.arm.setVisible(false);this.fx.clear();this.msg.setText("Você caiu");this.sub.setText("De volta ao acampamento. Aperte R ou toque em Atacar.")}
+   if(this.hp<=0){this.over=true;this.body.setAngle(this.face*-84).setAlpha(.75);this.armP.forEach(a=>a.setVisible(false));this.fx.clear();this.msg.setText("Você caiu");this.sub.setText("De volta ao acampamento. Aperte R ou toque em Atacar.")}
    else if(!alive.length){this.over=true;this.doorG.fillStyle(0x58d8e8,.55);this.doorG.fillPoints(this.doorPts,true);this.msg.setText("Sala limpa!");this.sub.setText("A porta abriu. Aperte R ou toque em Atacar para repetir.")}
   }
  };
