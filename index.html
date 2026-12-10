@@ -9,8 +9,7 @@
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
-<!-- O id "arte" e a classe "on" são o que src/game.js usa para saber que a sala está visível. -->
-<main id="arte" class="on">
+<main>
  <h1>Against Gods</h1>
  <p class="intro">Sala de teste jogável, feita com Phaser 3. Câmera isométrica, herói montado em partes e cães de sombra com três níveis de força.</p>
  <div id="game"></div>
@@ -27,7 +26,6 @@
   <div><b>Regras</b><br>Herói com 100 de vida e 50 de mana. Golpe fraco tira 10, 10 e 20 no combo; golpe forte tira 20, 20 e 40, mas é lento. A magia gasta 25 de mana e cria uma poça que prende os inimigos e tira 6 por segundo; cada inimigo derrotado devolve 25 de mana.</div>
  </div>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
-<script src="src/game.js"></script>
+<script type="module" src="/src/main.ts"></script>
 </body>
 </html>

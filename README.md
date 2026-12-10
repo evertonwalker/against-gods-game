@@ -6,22 +6,43 @@ Este repositório guarda o protótipo jogável e o documento de design.
 
 ## Como rodar
 
-O jogo é uma página estática. Basta servir a pasta e abrir no navegador:
+O jogo é feito com Phaser 3 e TypeScript, empacotado com Vite. É preciso ter o Node.js instalado.
 
 ```bash
-npx serve .
+npm install
+npm run dev
 ```
 
-Abrir o `index.html` direto do disco também funciona. É preciso internet, porque o Phaser e as fontes vêm de CDN.
+O Vite mostra o endereço local para abrir no navegador e recarrega a página a cada alteração. As fontes vêm do Google Fonts; sem internet o jogo funciona com as fontes do sistema.
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run typecheck` | Só a checagem de tipos |
+| `npm run build` | Checa os tipos e gera a versão final em `dist/` |
+| `npm run preview` | Serve a pasta `dist/` para conferir o build |
 
 ## O que tem aqui
 
 | Caminho | Conteúdo |
 |---|---|
 | `index.html` | Página da sala de teste jogável |
-| `src/game.js` | Todo o jogo: texturas em SVG, sala isométrica, herói, inimigos, vasos e interface |
+| `src/main.ts` | Ponto de entrada: cria o jogo do Phaser |
+| `src/config.ts` | Medidas da tela e da sala e regras de balanceamento do herói, da magia e dos itens |
+| `src/scenes/` | `RoomScene`: monta a sala e define a ordem de cada quadro |
+| `src/hero/` | Herói: estado e movimento (`Hero`), boneco articulado (`HeroRig`) e combo da espada (`Sword`) |
+| `src/entities/` | Cães de sombra (`Hounds`, `HoundRig`), vasos (`Vases`) e itens do chão (`Pickups`) |
+| `src/combat/` | Tabela dos golpes (`attacks`), mira assistida (`aim`) e a magia da poça (`WaterMagic`) |
+| `src/world/` | `Room`: cenário, paredes, pilares e porta |
+| `src/input/` | Teclado, mouse, analógico virtual e os botões de toque da página |
+| `src/ui/` | HUD dentro do jogo e a linha de status da página |
+| `src/fx/` | Efeitos visuais descartáveis: gotas, textos flutuantes, respingos |
+| `src/art/` | Texturas desenhadas em SVG e em canvas |
+| `src/core/` | Matemática de base: projeção isométrica e cinemática inversa |
 | `src/style.css` | Estilo da página |
 | `docs/design.html` | Documento de design: batalhas de referência, aliados, roteiro do jogo, acampamento, escopo dos personagens e arte aprovada do herói |
+
+Para mexer no balanceamento, os números ficam em `src/config.ts` (herói, magia, itens), `src/combat/attacks.ts` (golpes) e no topo de `src/entities/Hounds.ts` (níveis e comportamento dos cães).
 
 ## Controles
 
@@ -43,5 +64,5 @@ Abrir o `index.html` direto do disco também funciona. É preciso internet, porq
 
 - Herói, inimigos e cenário são desenhados em código. A arte final será pintada, no estilo aprovado em `docs/design.html`.
 - Dracmas e bronze zeram ao recomeçar a sala. A persistência entra junto com o acampamento.
-- O código está em um único arquivo JavaScript. O plano é migrar para Phaser 3 com TypeScript e empacotar para Android e iOS com Capacitor.
+- O jogo ainda roda só no navegador. O plano é empacotar para Android e iOS com Capacitor.
 - Os nomes dos personagens ainda serão definidos. Nomes da mitologia são livres; os de personagens de livros não entram no jogo.
