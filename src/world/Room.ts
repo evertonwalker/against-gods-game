@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { ISO_SCALE, ROOM_SIZE } from "../config";
+import { ISO_SCALE, ROOM_SIZE, VIEW_H, VIEW_W } from "../config";
 import { iso, type Vec } from "../core/iso";
 
 const R = ROOM_SIZE;
@@ -18,6 +18,87 @@ const BRAZIERS: [number, number][] = [
   [28, R * 0.28], [R * 0.72, 28], [28, R * 0.72],
 ];
 
+const INK = 0x020607;
+const WARM_LIGHT = 0xffa64a;
+const COOL_LIGHT = 0x58d8e8;
+/** Cores do primeiro plano: massa quase preta, luz de contorno e riscos internos. */
+const FOREGROUND_FILL = 0x040a0d;
+const FOREGROUND_RIM = 0x2f7480;
+const FOREGROUND_LIT = 0x0a1a1f;
+const FOREGROUND_LINE = 0x0f262c;
+const FOREGROUND_PARALLAX = 1.1;
+
+/** Contorno de uma "cápsula": a união de duas elipses iguais, de (x0,y0) até (x1,y1) mais abaixo. */
+function capsule(x0: number, y0: number, x1: number, y1: number, rx: number, ry: number): Vec[] {
+  const points: Vec[] = [];
+  const steps = 10;
+  for (let i = 0; i <= steps; i++) {
+    const a = Math.PI + (Math.PI * i) / steps;
+    points.push({ x: x0 + Math.cos(a) * rx, y: y0 + Math.sin(a) * ry });
+  }
+  for (let i = 0; i <= steps; i++) {
+    const a = (Math.PI * i) / steps;
+    points.push({ x: x1 + Math.cos(a) * rx, y: y1 + Math.sin(a) * ry });
+  }
+  return points;
+}
+
+/** Toco de coluna quebrada, desenhado com a base em (0, 0). */
+function drawBrokenColumn(g: Phaser.GameObjects.Graphics, w: number, h: number): void {
+  const half = w / 2;
+  // Topo quebrado em dentes, da esquerda para a direita.
+  const top: Vec[] = [
+    { x: -half, y: -h + 30 },
+    { x: -half * 0.55, y: -h },
+    { x: -half * 0.15, y: -h + 34 },
+    { x: half * 0.3, y: -h + 8 },
+    { x: half * 0.62, y: -h + 40 },
+    { x: half, y: -h + 22 },
+  ];
+  g.fillStyle(FOREGROUND_FILL, 1);
+  g.fillPoints([{ x: -half, y: 0 }, ...top, { x: half, y: 0 }], true);
+  g.fillEllipse(0, 0, w, w * 0.36);
+  // Base mais larga.
+  g.fillRect(-half - 12, -20, w + 24, 26);
+  g.fillEllipse(0, 6, w + 24, (w + 24) * 0.34);
+
+  // Caneluras.
+  g.lineStyle(2, FOREGROUND_LINE, 1);
+  for (let i = 1; i < 5; i++) {
+    const x = -half + (w * i) / 5;
+    g.lineBetween(x, -h + 46, x, -24);
+  }
+  // Faixa iluminada no lado esquerdo e luz de contorno no topo quebrado.
+  g.fillStyle(FOREGROUND_LIT, 1);
+  g.fillPoints([{ x: -half, y: -22 }, top[0], top[1], { x: -half * 0.55, y: -22 }], true);
+  g.lineStyle(3, FOREGROUND_RIM, 0.95);
+  g.strokePoints([{ x: -half, y: -22 }, ...top], false);
+  g.lineBetween(-half - 12, -20, -half, -22);
+}
+
+/** Pilha de pedras angulosas, desenhada com a base em (0, 0). */
+function drawRubble(g: Phaser.GameObjects.Graphics, scale: number, mirror: boolean): void {
+  const m = mirror ? -1 : 1;
+  const rocks: [number, number][][] = [
+    [[-92, 10], [-78, -44], [-40, -66], [-8, -38], [6, 12]],
+    [[-20, 14], [-4, -58], [34, -92], [70, -54], [86, 14]],
+    [[58, 16], [74, -30], [108, -40], [128, 16]],
+  ];
+  for (const rock of rocks) {
+    const points = rock.map(([x, y]) => ({ x: x * scale * m, y: y * scale }));
+    g.fillStyle(FOREGROUND_FILL, 1);
+    g.fillPoints(points, true);
+    // A face voltada para a luz fica um tom acima; só as arestas dela recebem a luz de contorno.
+    const foot = { x: (points[0].x + points[points.length - 1].x) / 2, y: points[0].y };
+    g.fillStyle(FOREGROUND_LIT, 1);
+    g.fillPoints([points[0], points[1], points[2], foot], true);
+    g.lineStyle(2, FOREGROUND_LINE, 1);
+    g.lineBetween(points[2].x, points[2].y, foot.x, foot.y);
+    g.lineStyle(3, FOREGROUND_RIM, 0.9);
+    g.strokePoints(points.slice(0, 3), false);
+  }
+}
+
 const up = (p: Vec, h: number): Vec => ({ x: p.x, y: p.y - h });
 const down = (p: Vec, h: number): Vec => ({ x: p.x, y: p.y + h });
 
@@ -34,8 +115,10 @@ export class Room {
     this.doorPoints = this.drawDoor(g);
     this.drawFloor(g);
     this.drawSkirt(g, corners.B, corners.C, corners.D);
+    this.paintLighting(corners.A, corners.B, corners.C, corners.D);
     PILLARS.forEach(([x, y]) => this.addPillar(x, y));
     BRAZIERS.forEach(([x, y]) => this.addBrazier(x, y));
+    this.addForeground(corners.B, corners.C, corners.D);
 
     this.doorGlow = scene.add.graphics().setDepth(7);
   }
@@ -44,6 +127,21 @@ export class Room {
   clampToWalls(p: Vec, margin: number): void {
     p.x = Phaser.Math.Clamp(p.x, margin, R - margin);
     p.y = Phaser.Math.Clamp(p.y, margin, R - margin);
+  }
+
+  /**
+   * O passo de `from` para `to` bate em parede ou pilar? Quem bate para, sem deslizar.
+   * Passos que se afastam do obstáculo são sempre livres, para ninguém ficar preso.
+   */
+  blocks(from: Vec, to: Vec, margin: number): boolean {
+    const max = R - margin;
+    if ((to.x < margin && to.x < from.x) || (to.x > max && to.x > from.x)) return true;
+    if ((to.y < margin && to.y < from.y) || (to.y > max && to.y > from.y)) return true;
+    for (const [px, py] of PILLARS) {
+      const after = Math.hypot(to.x - px, to.y - py);
+      if (after < PILLAR_RADIUS && after < Math.hypot(from.x - px, from.y - py)) return true;
+    }
+    return false;
   }
 
   /** Empurra um ponto para fora dos pilares. */
@@ -173,11 +271,90 @@ export class Room {
     g.lineBetween(D.x, D.y, B.x, B.y);
   }
 
+  /**
+   * Luz e sombra pintadas no chão, em faixas chapadas (sem degradê): o escuro junto
+   * às paredes, as sombras projetadas dos pilares e as poças de luz dos braseiros.
+   * Fica tudo recortado no losango do piso.
+   */
+  private paintLighting(A: Vec, B: Vec, C: Vec, D: Vec): void {
+    const scene = this.scene;
+    const floor = scene.make.graphics({}, false);
+    floor.fillStyle(0xffffff, 1);
+    floor.fillPoints([A, B, D, C], true);
+    const mask = floor.createGeometryMask();
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => floor.destroy());
+
+    const shade = scene.add.graphics().setDepth(1).setMask(mask);
+    const strip = (corners: [number, number][], alpha: number) => {
+      shade.fillStyle(INK, alpha);
+      shade.fillPoints(corners.map(([x, y]) => iso(x, y)), true);
+    };
+    // Escuro no pé das duas paredes, em duas faixas.
+    for (const [width, alpha] of [[46, 0.22], [18, 0.3]]) {
+      strip([[0, 0], [R, 0], [R, width], [0, width]], alpha);
+      strip([[0, 0], [0, R], [width, R], [width, 0]], alpha);
+    }
+    // A luz vem dos braseiros no fundo: as sombras caem para a frente da cena.
+    shade.fillStyle(INK, 0.6);
+    PILLARS.forEach(([x, y]) => {
+      const p = iso(x, y);
+      shade.fillPoints(capsule(p.x, p.y, p.x + 10, p.y + 74, 34, 15), true);
+    });
+    BRAZIERS.forEach(([x, y]) => {
+      const p = iso(x, y);
+      shade.fillPoints(capsule(p.x, p.y, p.x + 4, p.y + 26, 16, 7), true);
+    });
+
+    const light = scene.add.graphics().setDepth(1.5).setMask(mask).setBlendMode(Phaser.BlendModes.ADD);
+    const pool = (x: number, y: number, radius: number, color: number, alpha: number) => {
+      const c = iso(x, y);
+      light.fillStyle(color, alpha);
+      light.fillEllipse(c.x, c.y, radius * ISO_SCALE * 2.828, radius * ISO_SCALE * 1.414);
+    };
+    // Poça quente de cada braseiro, puxada um pouco para dentro da sala.
+    BRAZIERS.forEach(([x, y]) => {
+      const cx = x + (R / 2 - x) * 0.12;
+      const cy = y + (R / 2 - y) * 0.12;
+      pool(cx, cy, 190, WARM_LIGHT, 0.05);
+      pool(cx, cy, 125, WARM_LIGHT, 0.06);
+      pool(cx, cy, 66, WARM_LIGHT, 0.08);
+    });
+    // Brilho frio do mosaico central.
+    pool(R / 2, R / 2, 215, COOL_LIGHT, 0.035);
+    pool(R / 2, R / 2, 150, COOL_LIGHT, 0.045);
+    pool(R / 2, R / 2, 84, COOL_LIGHT, 0.06);
+  }
+
+  /**
+   * Primeiro plano: ruínas em silhueta quase preta além das bordas da frente,
+   * com luz de contorno. Andam um pouco mais rápido que a sala (paralaxe).
+   */
+  private addForeground(B: Vec, C: Vec, D: Vec): void {
+    const along = (from: Vec, to: Vec, t: number, dx: number, dy: number): Vec => ({
+      x: from.x + (to.x - from.x) * t + dx,
+      y: from.y + (to.y - from.y) * t + dy,
+    });
+    const place = (at: Vec, draw: (g: Phaser.GameObjects.Graphics) => void) => {
+      // Compensa a paralaxe para a peça cair em `at` quando a câmera está centrada nela.
+      const extra = FOREGROUND_PARALLAX - 1;
+      const g = this.scene.add
+        .graphics()
+        .setPosition(at.x + (at.x - VIEW_W / 2) * extra, at.y + (at.y - VIEW_H / 2) * extra)
+        .setScrollFactor(FOREGROUND_PARALLAX)
+        .setDepth(7500);
+      draw(g);
+    };
+
+    place(along(C, D, 0.3, -46, 128), (g) => drawBrokenColumn(g, 92, 168));
+    place(along(C, D, 0.66, -40, 96), (g) => drawRubble(g, 1.25, false));
+    place(along(C, D, 0.97, -30, 118), (g) => drawBrokenColumn(g, 112, 132));
+    place(along(D, B, 0.3, 44, 92), (g) => drawRubble(g, 1.45, true));
+    place(along(D, B, 0.68, 52, 132), (g) => drawBrokenColumn(g, 96, 184));
+  }
+
   private addPillar(x: number, y: number): void {
     const p = iso(x, y);
     const q = this.scene.add.graphics().setDepth(100 + p.y);
-    q.fillStyle(0x000000, 0.38);
-    q.fillEllipse(p.x + 14, p.y + 6, 92, 32);
     q.fillStyle(0x6f8d92, 1);
     q.fillEllipse(p.x, p.y, 62, 28);
     q.lineStyle(2, 0x0b0808, 1);

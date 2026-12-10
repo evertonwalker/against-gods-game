@@ -1,9 +1,10 @@
 import Phaser from "phaser";
-import { HEAVY_COMBO, LIGHT_COMBO, type AttackDef, type SwingKind } from "../combat/attacks";
+import { COMBO, HEAVY_COMBO, LIGHT_COMBO, totalTime, type AttackDef, type SwingKind } from "../combat/attacks";
 import type { Aim } from "../combat/aim";
 import { iso, type Vec } from "../core/iso";
 import type { Hound, Hounds } from "../entities/Hounds";
 import type { Vases } from "../entities/Vases";
+import type { Effects } from "../fx/Effects";
 import type { Hero } from "./Hero";
 import type { BodyPose } from "./HeroRig";
 
@@ -21,7 +22,11 @@ interface Swing {
   /** Sentido do arco: 1 ou -1. */
   dir: number;
   t: number;
-  hitDone: boolean;
+  /** Quem já foi atingido por este golpe: cada inimigo só leva um acerto. */
+  struck: Set<Hound>;
+  shaken: boolean;
+  /** Finalizador: o impacto no chão já aconteceu. */
+  landed: boolean;
 }
 
 /** Como o braço da espada deve ficar neste quadro. */
@@ -41,15 +46,13 @@ export interface SwordTargets {
 }
 
 const smooth = (x: number) => x * x * (3 - 2 * x);
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 /** Achata um ângulo do plano do chão para a tela (o chão é visto com metade da altura). */
 const flatten = (angle: number) => Math.atan2(Math.sin(angle) * 0.5, Math.cos(angle));
 /** Comprimento aparente na tela de um raio unitário no chão, nesse ângulo. */
 const foreshorten = (angle: number) => Math.hypot(Math.cos(angle), Math.sin(angle) * 0.5);
-
-/** Fração do golpe gasta puxando a espada para trás antes do corte. */
-const windupOf = (swing: Swing) => (swing.kind === "spin" ? 0 : swing.heavy ? 0.34 : 0.3);
-/** Fração da estocada gasta recolhendo o braço. */
-const THRUST_WINDUP = 0.35;
+/** Vai de um ângulo a outro pelo caminho mais curto. */
+const turn = (from: number, to: number, t: number) => from + Phaser.Math.Angle.Wrap(to - from) * t;
 
 /** Combo da espada: fila de entrada, sequência de golpes, animação do corte e acerto. */
 export class Sword {
@@ -62,7 +65,10 @@ export class Sword {
   private swing: Swing | null = null;
   private readonly trail: Phaser.GameObjects.Graphics;
 
-  constructor(private readonly scene: Phaser.Scene) {
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly effects: Effects,
+  ) {
     this.trail = scene.add.graphics();
   }
 
@@ -78,19 +84,28 @@ export class Sword {
   stance(): Partial<BodyPose> | null {
     const w = this.swing;
     if (!w) return null;
-    const f = Math.min(1, w.t / w.def.duration);
-    if (w.kind === "thrust") {
-      const g = f < THRUST_WINDUP ? 0 : Math.min(1, (f - THRUST_WINDUP) / 0.3);
-      return { footFront: [3 + 14 * g, 0], footBack: [-7 - 6 * g, 0], hipDrop: 3 + 3.5 * g, backHand: [-12, 14] };
+    const { windup, cut, crouch } = w.def;
+    const f = clamp01(w.t / (windup + cut));
+
+    if (w.kind === "slam") {
+      // Sobe na preparação e desaba num passo à frente no impacto.
+      const rise = clamp01(w.t / windup);
+      const fall = smooth(clamp01((w.t - windup) / cut));
+      return {
+        footFront: [5 + 11 * fall, 0],
+        footBack: [-6 - 5 * fall, 0],
+        hipDrop: 1.5 - 1.2 * smooth(rise) * (1 - fall) + crouch * fall,
+        backHand: [-10 + 6 * fall, 8 + 10 * fall],
+      };
     }
     if (w.kind === "spin") {
-      return { footFront: [4, Math.sin(Math.PI * f) * 5], footBack: [-5, 0], hipDrop: 2.5, backHand: [-14, 6] };
+      return { footFront: [4, Math.sin(Math.PI * f) * 5], footBack: [-5, 0], hipDrop: crouch, backHand: [-14, 6] };
     }
     const e = smooth(f);
     return {
       footFront: [6 + 7 * e, 0],
       footBack: [-8 - 3 * e, 0],
-      hipDrop: (w.heavy ? 4.5 : 3) + 1.5 * Math.sin(Math.PI * f),
+      hipDrop: crouch + 1.5 * Math.sin(Math.PI * f),
       backHand: [-6 - 8 * e, 20 - 8 * e],
     };
   }
@@ -101,11 +116,12 @@ export class Sword {
     this.comboTimer -= dt;
     if (this.comboTimer <= 0) this.comboStep = 0;
 
+    // Só cabe um golpe na fila: um novo aperto substitui o anterior.
     if (wantHeavy) {
-      this.buffer = HEAVY_COMBO.bufferTime;
+      this.buffer = COMBO.bufferWindow;
       this.bufferedHeavy = true;
     } else if (wantLight) {
-      this.buffer = LIGHT_COMBO.bufferTime;
+      this.buffer = COMBO.bufferWindow;
       this.bufferedHeavy = false;
     } else {
       this.buffer -= dt;
@@ -125,18 +141,22 @@ export class Sword {
     const combo = heavy ? HEAVY_COMBO : LIGHT_COMBO;
     const step = this.comboStep;
     const def = combo.steps[step];
+    const total = totalTime(def);
     this.comboStep = (step + 1) % 3;
-    this.comboTimer = step === 2 ? 0 : combo.resetTime;
-    this.cooldown = def.cooldown;
+    // O finalizador encerra a sequência; os outros dão um prazo para o próximo aperto.
+    this.comboTimer = step === 2 ? 0 : total + COMBO.resetTime;
+    this.cooldown = total;
 
-    if (Math.abs(aim.screenX) > 0.2) hero.face = aim.screenX > 0 ? 1 : -1;
+    // O herói vira para a mira, não importa para onde estava andando.
+    hero.faceToward(aim);
 
     // Ângulo da mira levado da tela para o plano do chão.
     const ground = Math.atan2(Math.sin(aim.angle) * 2, Math.cos(aim.angle));
     const swing: Swing = {
       kind: def.kind, heavy, def,
       aimAngle: aim.angle, aimWorld: aim.world,
-      from: 0, to: 0, dir: 1, t: 0, hitDone: false,
+      from: 0, to: 0, dir: 1, t: 0,
+      struck: new Set(), shaken: false, landed: false,
     };
     if (def.kind === "slash") {
       // O segundo corte volta no sentido contrário do primeiro.
@@ -170,17 +190,17 @@ export class Sword {
     if (!w) return pose;
 
     w.t += dt;
-    const f = Math.min(1, w.t / w.def.duration);
-    const fade = f < 1 ? 1 : Math.max(0, 1 - (w.t - w.def.duration) / w.def.hold);
+    const { windup, cut, followThrough } = w.def;
+    // f: progresso da preparação + corte. after: progresso da continuação.
+    const f = clamp01(w.t / (windup + cut));
+    const after = followThrough > 0 ? clamp01((w.t - windup - cut) / followThrough) : 1;
 
-    if (w.kind === "thrust") this.animateThrust(w, f, fade, dt, hero, shoulder, pose);
-    else this.animateArc(w, f, fade, hero, shoulder, pose);
+    if (w.kind === "slam") this.animateSlam(w, dt, hero, shoulder, pose);
+    else this.animateArc(w, f, after, hero, shoulder, pose);
 
-    if (!w.hitDone && f >= w.def.hitAt) {
-      w.hitDone = true;
-      this.resolveHit(w, hero, targets);
-    }
-    if (w.t > w.def.duration + w.def.hold) this.swing = null;
+    // A área de acerto só existe durante o corte.
+    if (w.t >= windup && w.t <= windup + cut + dt) this.resolveHit(w, hero, targets);
+    if (w.t > totalTime(w.def)) this.swing = null;
     return pose;
   }
 
@@ -193,11 +213,12 @@ export class Sword {
   }
 
   /** Corte em arco e giro: a espada varre um arco no plano do chão em volta do ombro. */
-  private animateArc(w: Swing, f: number, fade: number, hero: Hero, shoulder: Vec, pose: SwordArmPose): void {
+  private animateArc(w: Swing, f: number, after: number, hero: Hero, shoulder: Vec, pose: SwordArmPose): void {
     const fx = this.trail;
     const { body, cape } = hero.rig;
     const spin = w.kind === "spin";
-    const windup = windupOf(w);
+    const windup = w.def.windup / (w.def.windup + w.def.cut);
+    const fade = 1 - after;
 
     // u: progresso da preparação; v: progresso do corte em si.
     const v = Math.max(0, (f - windup) / (1 - windup));
@@ -213,11 +234,17 @@ export class Sword {
     const theta = armTheta + lag;
 
     const centerY = shoulder.y + 10;
-    const onArc = (t: number, r: number): Vec => ({ x: shoulder.x + Math.cos(t) * r, y: centerY + Math.sin(t) * r * 0.5 });
+    // Corte diagonal: o arco começa mais alto e termina mais baixo.
+    const descend = w.def.descend ?? 0;
+    const sink = (t: number) => descend * ((t - w.from) / (w.to - w.from) - 0.5);
+    const onArc = (t: number, r: number): Vec => ({
+      x: shoulder.x + Math.cos(t) * r,
+      y: centerY + Math.sin(t) * r * 0.5 + (descend ? sink(t) * (r / 92) : 0),
+    });
 
     pose.swordAngle = flatten(theta);
     pose.swordStretch = Math.max(0.55, foreshorten(theta));
-    shoulder.y = centerY;
+    shoulder.y = centerY + (descend ? sink(armTheta) * 0.3 : 0);
     if (!spin) {
       shoulder.x += Math.cos(armTheta) * 5;
       pose.armAngle = flatten(armTheta);
@@ -226,6 +253,16 @@ export class Sword {
           ? 0.92 - 0.42 * uu
           : 0.5 + 0.5 * Math.sin(Math.PI * Math.pow(v, 0.75)) * (v < 0.5 ? 1 : 0.75) + 0.12 * (v > 0.5 ? (v - 0.5) * 2 : 0);
       pose.reach = extension * Math.max(0.6, foreshorten(armTheta));
+
+      // Continuação: o braço relaxa e a ponta da espada cai para o chão.
+      if (after > 0) {
+        const drop = smooth(after) * 0.85;
+        const down = hero.face > 0 ? 1.25 : Math.PI - 1.25;
+        pose.swordAngle = turn(pose.swordAngle, down, drop);
+        pose.armAngle = turn(pose.armAngle, down, drop * 0.6);
+        pose.swordStretch += (1 - pose.swordStretch) * drop;
+        pose.reach += (0.68 - pose.reach) * drop;
+      }
     }
 
     // Rastro: um leque que vai da ponta atual para trás, mais claro perto da lâmina.
@@ -234,8 +271,8 @@ export class Sword {
       const tail = theta - w.dir * Math.min(w.def.trailLength!, Math.abs(theta - start));
       const segments = spin ? 20 : 10;
       const outer = w.def.trailRadius! * 1.08;
-      const color = w.heavy ? 0xffc46a : 0xfff1c0;
-      const alpha = (w.heavy ? 0.75 : 0.6) * (spin ? 1 : Math.min(1, v * 4));
+      const color = w.heavy ? 0xffc46a : 0xffe08a;
+      const alpha = (w.heavy ? 0.75 : 0.65) * (spin ? 1 : Math.min(1, v * 4));
       const edge: Vec[] = [];
       for (let i = 0; i < segments; i++) {
         const a = tail + ((theta - tail) * i) / segments;
@@ -245,7 +282,7 @@ export class Sword {
         if (!i) edge.push(onArc(a, outer));
         edge.push(onArc(b, outer));
       }
-      fx.lineStyle(w.heavy ? 5 : 3, w.heavy ? 0xfff1c0 : 0xa6f5f3, fade * Math.min(1, v * 4 + (spin ? 1 : 0)));
+      fx.lineStyle(w.heavy ? 5 : 3, 0xfff1c0, fade * Math.min(1, v * 4 + (spin ? 1 : 0)));
       fx.strokePoints(edge, false);
     }
 
@@ -266,47 +303,72 @@ export class Sword {
     }
   }
 
-  /** Estocada: recolhe o braço e avança em linha reta na direção da mira. */
-  private animateThrust(w: Swing, f: number, fade: number, dt: number, hero: Hero, shoulder: Vec, pose: SwordArmPose): void {
+  /**
+   * Finalizador: a espada sobe acima da cabeça, desce num arco vertical pelo lado
+   * que o herói encara e crava no chão à frente dele.
+   */
+  private animateSlam(w: Swing, dt: number, hero: Hero, shoulder: Vec, pose: SwordArmPose): void {
     const fx = this.trail;
-    const cx = Math.cos(w.aimAngle);
-    const cy = Math.sin(w.aimAngle);
-    const g = Math.max(0, (f - THRUST_WINDUP) / 0.65);
-    const lean = f < THRUST_WINDUP ? -9 : 16;
+    const { windup, cut, followThrough, recovery } = w.def;
+    const face = hero.face;
 
-    pose.swordAngle = w.aimAngle;
-    pose.armAngle = w.aimAngle;
-    pose.reach = f < THRUST_WINDUP ? 0.85 - (0.45 * f) / THRUST_WINDUP : 0.4 + 0.6 * (1 - Math.pow(1 - g, 3));
-    shoulder.x += hero.face * 72 * Math.sin((lean * Math.PI) / 180);
+    // Ponto do chão onde a espada crava, na direção da mira.
+    const feet = hero.screen;
+    const hitPoint = { x: feet.x + Math.cos(w.aimAngle) * 54, y: feet.y + Math.sin(w.aimAngle) * 30 };
 
-    if (f >= THRUST_WINDUP && f < 1) {
-      hero.pos.x += w.aimWorld.x * 170 * dt;
-      hero.pos.y += w.aimWorld.y * 170 * dt;
+    const raise = smooth(clamp01(w.t / windup));
+    const fallRaw = clamp01((w.t - windup) / cut);
+    const fall = fallRaw * fallRaw; // acelera até o impacto
+    const pull = smooth(clamp01((w.t - windup - cut - followThrough) / recovery));
+
+    // O tronco arma para trás e desaba para a frente.
+    const lean = -12 * raise * (1 - fall) + 20 * fall * (1 - pull * 0.8);
+    hero.rig.body.angle = face * lean;
+    shoulder.x += face * 62 * Math.sin((lean * Math.PI) / 180);
+    shoulder.y += 7 * fall * (1 - pull * 0.7);
+
+    const rest = face > 0 ? 1.2 : Math.PI - 1.2;
+    const top = -Math.PI / 2 - face * 0.55; // acima da cabeça, um pouco para trás
+    const down = Math.atan2(hitPoint.y - shoulder.y, hitPoint.x - shoulder.x);
+    // A descida sempre passa pela frente do corpo.
+    let sweep = Phaser.Math.Angle.Wrap(down - top);
+    if (sweep * face < 0) sweep += face * Math.PI * 2;
+
+    const angle = w.t < windup ? turn(rest, top, raise) : top + sweep * fall;
+    pose.swordAngle = turn(angle, rest, pull * 0.7);
+    pose.armAngle = pose.swordAngle;
+    pose.reach = (w.t < windup ? 0.55 + 0.3 * raise : 0.85 + 0.15 * fall) * (1 - 0.35 * pull);
+
+    if (w.t >= windup && w.t < windup + cut) {
+      hero.pos.x += w.aimWorld.x * 70 * dt;
+      hero.pos.y += w.aimWorld.y * 70 * dt;
     }
 
-    if (f >= THRUST_WINDUP) {
-      const length = 20 + 70 * Math.min(1, g * 1.6);
-      const bx = shoulder.x + cx * 88;
-      const by = shoulder.y + cy * 88;
-      const tx = bx + cx * length;
-      const ty = by + cy * length;
-      fx.fillStyle(0xfff1c0, 0.5 * fade);
-      fx.fillTriangle(bx - cy * 9, by + cx * 9, bx + cy * 9, by - cx * 9, tx, ty);
-      for (const o of [-13, 13]) {
-        fx.lineStyle(2, 0xfff1c0, 0.5 * fade);
-        fx.lineBetween(
-          shoulder.x + cx * (30 - g * 20) - cy * o,
-          shoulder.y + cy * (30 - g * 20) + cx * o,
-          shoulder.x + cx * 84 - cy * o * 0.6,
-          shoulder.y + cy * 84 + cx * o * 0.6,
-        );
+    // Rastro: leque vertical, da posição atual da lâmina para trás.
+    if (w.t >= windup && pull < 1) {
+      const fade = 1 - clamp01((w.t - windup - cut) / followThrough);
+      const tail = top + sweep * Math.max(0, fall - 0.55);
+      const outer = 74;
+      const at = (t: number, r: number): Vec => ({ x: shoulder.x + Math.cos(t) * r, y: shoulder.y + Math.sin(t) * r });
+      const segments = 9;
+      const edge: Vec[] = [];
+      for (let i = 0; i < segments; i++) {
+        const a = tail + ((angle - tail) * i) / segments;
+        const b = tail + ((angle - tail) * (i + 1)) / segments;
+        fx.fillStyle(0xffe08a, ((i + 1) / segments) * 0.7 * fade);
+        fx.fillPoints([at(a, outer), at(b, outer), at(b, 26), at(a, 26)], true);
+        if (!i) edge.push(at(a, outer));
+        edge.push(at(b, outer));
       }
-      fx.lineStyle(3, 0xa6f5f3, fade);
-      fx.lineBetween(bx, by, tx, ty);
-      fx.lineStyle(2, 0xffffff, 0.8 * fade);
-      fx.strokeCircle(tx, ty, 6 + g * 10);
+      fx.lineStyle(3, 0xfff1c0, fade);
+      fx.strokePoints(edge, false);
     }
-    hero.rig.body.angle = hero.face * lean;
+
+    if (!w.landed && w.t >= windup + cut) {
+      w.landed = true;
+      this.effects.groundSlam(hitPoint.x, hitPoint.y);
+      this.scene.cameras.main.shake(110, 0.0045);
+    }
   }
 
   /** Aplica dano e empurrão em quem está dentro do arco do golpe, e quebra vasos. */
@@ -323,7 +385,9 @@ export class Sword {
 
     let hitAny = false;
     for (const hound of targets.living) {
+      if (hound.hp <= 0 || w.struck.has(hound)) continue;
       if (!inArc(iso(hound.world.x, hound.world.y), 22, range, halfArc)) continue;
+      w.struck.add(hound);
       hitAny = true;
       if (w.kind === "spin") {
         // O giro empurra para longe do herói; os outros golpes, na direção da mira.
@@ -333,7 +397,10 @@ export class Sword {
         targets.hounds.hit(hound, w.aimWorld.x * knockback, w.aimWorld.y * knockback, damage, hero);
       }
     }
-    if (hitAny && w.heavy) this.scene.cameras.main.shake(90, w.kind === "spin" ? 0.006 : 0.0035);
+    if (hitAny && w.heavy && !w.shaken) {
+      w.shaken = true;
+      this.scene.cameras.main.shake(90, w.kind === "spin" ? 0.006 : 0.0035);
+    }
 
     for (const vase of targets.vases.list) {
       if (vase.alive && inArc(vase.screen, 16, range - 6, halfArc + 0.1)) targets.vases.break(vase);

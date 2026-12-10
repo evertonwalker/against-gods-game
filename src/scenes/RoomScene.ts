@@ -33,8 +33,11 @@ export class RoomScene extends Phaser.Scene {
   private hud!: Hud;
   private controls!: Controls;
 
-  constructor() {
-    super("room");
+  /**
+   * @param sandbox Sala sem inimigos e sem fim, para testar movimento e golpes.
+   */
+  constructor(key = "room", private readonly sandbox = false) {
+    super(key);
   }
 
   create(): void {
@@ -57,16 +60,19 @@ export class RoomScene extends Phaser.Scene {
     this.cameras.main
       .setBounds(0, 0, ISO_ORIGIN_X * 2, ISO_ORIGIN_Y + ROOM_SIZE * ISO_SCALE + 110)
       .startFollow(this.hero.rig.shadow, true, 0.12, 0.12)
-      .centerOn(heroAt.x, heroAt.y);
+      .centerOn(heroAt.x, heroAt.y)
+      .setRoundPixels(true);
 
     this.magic = new WaterMagic(this, this.effects);
-    this.hounds = new Hounds(this, this.effects, this.room);
+    this.hounds = new Hounds(this, this.effects, this.room, this.sandbox ? [] : undefined);
     this.hud = new Hud(this);
     this.controls = new Controls(this);
 
     this.ready = true;
     setStatus(
-      "Explore a sala e derrote os sete cães de sombra: as espadas ao lado da vida de cada um mostram a força dele. Um círculo vermelho aparece no chão antes do bote: use o dash para escapar.",
+      this.sandbox
+        ? "Cena de teste: sem inimigos. Ande, vire, pare e golpeie enquanto ajusta os valores no painel abaixo."
+        : "Explore a sala e derrote os sete cães de sombra: as espadas ao lado da vida de cada um mostram a força dele. Um círculo vermelho aparece no chão antes do bote: use o dash para escapar.",
     );
   }
 
@@ -123,7 +129,7 @@ export class RoomScene extends Phaser.Scene {
       this.over = true;
       hero.die();
       this.hud.showMessage("Você caiu", "De volta ao acampamento. Aperte R ou toque em Atacar.");
-    } else if (!living.length) {
+    } else if (!living.length && !this.sandbox) {
       this.over = true;
       this.room.openDoor();
       this.hud.showMessage("Sala limpa!", "A porta abriu. Aperte R ou toque em Atacar para repetir.");

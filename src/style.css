@@ -12,3 +12,14 @@ h1{font:800 clamp(30px,5vw,46px)/1.05 Cinzel,serif;margin:0 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chips div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;flex:1 1 200px}
 .chips b{font-family:Cinzel,serif}
+.tune{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:0 0 18px;max-width:960px}
+.tune fieldset{margin:0;padding:8px 12px 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;min-width:0}
+.tune legend{font:600 15px Cinzel,serif;padding:0 6px}
+.tune label{display:grid;grid-template-columns:1fr 64px;align-items:center;column-gap:8px;font-size:14px;margin-top:6px}
+.tune label span{grid-column:1/-1;color:var(--mute)}
+.tune input[type=range]{width:100%;accent-color:var(--sea)}
+.tune output{font-variant-numeric:tabular-nums;text-align:right}
+.tune-actions{grid-column:1/-1;display:flex;gap:10px}
+.tune-actions .pill{flex:0 1 220px;min-height:44px}
+.modes{margin:0 0 14px}
+.modes a{color:var(--sea)}

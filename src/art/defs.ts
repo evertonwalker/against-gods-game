@@ -10,7 +10,8 @@ export const DEFS='<defs>'
 +'<linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#0d4a86" stop-opacity=".2"/><stop offset=".55" stop-color="#1f8fd0"/><stop offset=".85" stop-color="#5fd4ec"/><stop offset="1" stop-color="#f2fdff"/></linearGradient>'
 +'<linearGradient id="t" x1="0" x2="1"><stop offset="0" stop-color="#b5673a"/><stop offset="1" stop-color="#5a2c14"/></linearGradient>'
 +'</defs>';
-const O='stroke="#0b0808" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+// Largura padrão do contorno: vale para a silhueta; os detalhes internos definem a própria, mais fina.
+const O='stroke="#0b0808" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';
 
 /** Monta um SVG com os gradientes padrão e o contorno escuro do estilo do jogo. */
 export const svg=(w:number,h:number,body:string):string=>'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+DEFS+'<g '+O+'>'+body+'</g></svg>';

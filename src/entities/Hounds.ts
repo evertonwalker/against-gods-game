@@ -88,10 +88,11 @@ export class Hounds {
     private readonly scene: Phaser.Scene,
     private readonly effects: Effects,
     private readonly room: Room,
+    spawns: [x: number, y: number, tier: Tier][] = SPAWNS,
   ) {
     this.telegraph = scene.add.graphics().setDepth(4);
-    this.list = SPAWNS.map(([x, y, tier], index) => {
-      const shadow = scene.add.ellipse(0, 0, 56, 18, 0x000000, 0.45);
+    this.list = spawns.map(([x, y, tier], index) => {
+      const shadow = scene.add.ellipse(0, 0, 56, 18, 0x000000, 0.62);
       const rig = new HoundRig(scene);
       return {
         world: { x, y }, index, tier, ...TIERS[tier],
@@ -119,6 +120,8 @@ export class Hounds {
 
     const z = iso(hound.world.x, hound.world.y);
     this.effects.floatText(z.x + (Math.random() - 0.5) * 20, z.y - 70 * hound.scale, "-" + damage, "#ffe9a8");
+    // Golpes de espada (os que empurram) estouram no corpo do cão; o dano da poça, não.
+    if (pushX || pushY) this.effects.impact(z.x, z.y - 26 * hound.scale, 16 + damage * 0.6);
     if (hound.hp <= 0) this.die(hound, hero);
   }
 
@@ -313,11 +316,10 @@ export class Hounds {
     const l = Math.hypot(lx, ly) || 1;
     hero.takeHit(e.damage, { x: lx / l, y: ly / l });
 
-    const flash = this.scene.add.ellipse(sp.x, sp.y - 40, 20, 20, 0xffffff, 0.9).setDepth(8200);
-    this.effects.fade(flash, { scale: 3.2, alpha: 0 }, 180);
+    this.effects.impact(sp.x, sp.y - 40, 30, 0xff7a5a);
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * 6.283;
-      this.effects.drop(sp.x, sp.y - 40, Math.cos(a) * 44, Math.sin(a) * 30, 3, 0xff5a4a);
+      this.effects.shard(sp.x, sp.y - 40, Math.cos(a) * 44, Math.sin(a) * 30, 4, 0xff5a4a);
     }
   }
 

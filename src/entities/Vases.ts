@@ -41,7 +41,7 @@ export class Vases {
   ) {
     this.list = VASE_SPOTS.map(([x, y], i) => {
       const screen = iso(x, y);
-      const shadow = scene.add.ellipse(screen.x + 4, screen.y + 2, 26, 10, 0x000000, 0.4).setDepth(99 + screen.y);
+      const shadow = scene.add.ellipse(screen.x + 4, screen.y + 2, 26, 10, 0x000000, 0.6).setDepth(99 + screen.y);
       const sprite = scene.add
         .image(screen.x, screen.y, "vase")
         .setOrigin(0.5, 0.95)
@@ -65,12 +65,12 @@ export class Vases {
 
     const q = vase.screen;
     for (let i = 0; i < 9; i++) {
-      this.effects.drop(
+      this.effects.shard(
         q.x,
         q.y - 14,
         (Math.random() - 0.5) * 90,
         10 - Math.random() * 40,
-        3 + Math.random() * 3,
+        4 + Math.random() * 4,
         i % 3 ? 0xb5673a : 0x5a2c14,
       );
     }

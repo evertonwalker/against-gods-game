@@ -6,6 +6,8 @@ export const pad = {
   x: 0,
   y: 0,
   attack: false,
+  /** O último pedido de ataque veio de um clique do mouse (mira no cursor). */
+  attackFromMouse: false,
   heavy: false,
   dash: false,
   magic: false,
@@ -33,5 +35,5 @@ export function bindPadButtons(): void {
 }
 
 export function clearPadButtons(): void {
-  pad.attack = pad.heavy = pad.dash = pad.magic = false;
+  pad.attack = pad.heavy = pad.dash = pad.magic = pad.attackFromMouse = false;
 }
